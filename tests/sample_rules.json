@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "text": "Sec. 1. Lenders making over 100 loans a year must report loan data quarterly, beginning July 1, 2027.",
+    "industry": "Community lending",
+    "expected": ["affected", "change", "deadline found", "cost not found"]
+  },
+  {
+    "id": 2,
+    "text": "Sec. 2. Restaurants must post allergen notices. The estimated cost is $150 per location.",
+    "industry": "Restaurants",
+    "expected": ["affected", "change", "cost found", "deadline not found"]
+  },
+  {
+    "id": 3,
+    "text": "Sec. 3. Employers with fewer than 15 employees are exempt from Section 2.",
+    "industry": "Other",
+    "expected": ["exemption identified", "deadline not found", "cost not found"]
+  },
+  {
+    "id": 4,
+    "text": "Sec. 4. The comment period closes March 3, 2027. The rule takes effect September 1, 2027.",
+    "industry": "Other",
+    "expected": ["both dates found", "comment deadline labeled differently", "effective date labeled differently"]
+  },
+  {
+    "id": 5,
+    "text": "Sec. 5. Utilities may submit reports electronically.",
+    "industry": "Energy",
+    "expected": ["optional", "not required"]
+  },
+  {
+    "id": 6,
+    "text": "Sec. 6. The annual filing fee is raised from $200 to $350.",
+    "industry": "Other",
+    "expected": ["old fee $200", "new fee $350"]
+  },
+  {
+    "id": 7,
+    "text": "Sec. 7. Section 12(b) is removed. Clinics no longer need to file Form A.",
+    "industry": "Healthcare",
+    "expected": ["removed requirement", "form filing no longer required"]
+  },
+  {
+    "id": 8,
+    "text": "Sec. 8. Covered entities must comply within 90 days of publication.",
+    "industry": "Other",
+    "expected": ["relative deadline", "no invented calendar date"]
+  },
+  {
+    "id": 9,
+    "text": "Sec. 9. This rule applies only to commercial airports.",
+    "industry": "Restaurants",
+    "expected": ["likely does not apply to Restaurants"]
+  },
+  {
+    "id": 10,
+    "text": "The city library will host a book sale on Saturday.",
+    "industry": "Other",
+    "expected": ["does not appear to be a regulation"]
+  }
+]
