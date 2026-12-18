@@ -21,6 +21,11 @@ Rules:
 - Use null is not allowed for list items. Use "" for an unavailable section; never invent one.
 - Describe exemptions and removed requirements accurately.
 - Descriptions of optional actions must not be presented as mandatory.
+- Set document_type to proposed, final, or unclear.
+- Label every changes item with change_type: New, Changed, Removed, or Requirement.
+- Use Requirement unless the text clearly indicates New, Changed, or Removed.
+- Label every deadlines item with deadline_type: Comment deadline, Effective date, Compliance date, Recurring, or Other.
+- For proposed rules, include that the rule is not final and may change.
 """
 
 

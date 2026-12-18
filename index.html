@@ -237,6 +237,8 @@
         <h3>Summary</h3>
         <p class="claim-copy" id="summary-copy"></p>
         <span id="applicability" class="badge"></span>
+        <p class="claim-copy" id="industry-reason"></p>
+        <span id="document-status" class="badge"></span>
       </article>
 
       <article class="claim">
@@ -245,7 +247,7 @@
       </article>
 
       <article class="claim">
-        <h3>What changes</h3>
+        <h3>What's required or changing</h3>
         <div id="changes-results"></div>
       </article>
 
@@ -258,6 +260,8 @@
         <h3>Likely costs</h3>
         <div id="cost-results"></div>
       </article>
+
+      <button id="download-results" type="button" style="display:none">Download results</button>
     </section>
   </main>
 
@@ -286,6 +290,12 @@
       }
 
       items.forEach((item) => {
+        if (item.changeType || item.deadlineType) {
+          const type = document.createElement("span");
+          type.className = "badge";
+          type.textContent = item.changeType || item.deadlineType;
+          container.appendChild(type);
+        }
         const claim = document.createElement("p");
         claim.className = "claim-copy";
         claim.textContent = item.claim.replace(/\\\$/g, "$");
@@ -305,8 +315,14 @@
 
           const badge = document.createElement("span");
           badge.className = "badge";
-          badge.textContent = "Quote verified";
+          badge.textContent = item.verified === false ? "Quote not verified" : "Quote verified";
           container.appendChild(badge);
+          if (item.verified === false) {
+            const warning = document.createElement("p");
+            warning.className = "claim-copy";
+            warning.textContent = "Warning: this quote could not be verified in the pasted text.";
+            container.appendChild(warning);
+          }
         }
       });
     }
@@ -319,6 +335,8 @@
         return {
           summary: "The text includes a $50 million asset threshold and $4,000 in costs.",
           applicability: "Unclear",
+          industryReason: "The text does not provide enough information to determine whether it applies to this industry.",
+          documentStatus: "Unclear",
           affected: [{ claim: "Entities under $50 million in assets may be covered.", quote: "under $50 million in assets", section: "" }],
           changes: [{ claim: "Costs of $4,000 are identified.", quote: "costs of $4,000", section: "" }],
           deadlines: [],
@@ -330,9 +348,11 @@
         return {
           summary: "The rule requires affected lenders to report loan data on a quarterly schedule beginning July 1, 2027.",
           applicability: "Likely applies",
+          industryReason: "Likely applies if you made more than 100 loans last year.",
+          documentStatus: "Final rule",
           affected: [{ claim: "Lenders making over 100 loans a year are affected.", quote: "Lenders making over 100 loans a year", section: "Sec. 1" }],
-          changes: [{ claim: "Affected lenders must report loan data quarterly.", quote: "must report loan data quarterly", section: "Sec. 1" }],
-          deadlines: [{ claim: "Reporting begins July 1, 2027.", quote: "beginning July 1, 2027", section: "Sec. 1" }],
+          changes: [{ claim: "Affected lenders must report loan data quarterly.", quote: "must report loan data quarterly", section: "Sec. 1", changeType: "Requirement" }],
+          deadlines: [{ claim: "Reporting begins July 1, 2027.", quote: "beginning July 1, 2027", section: "Sec. 1", deadlineType: "Effective date" }],
           costs: []
         };
       }
@@ -374,10 +394,24 @@
         const result = demoResult(text, industrySelect.value);
         document.getElementById("summary-copy").textContent = escapeDollars(result.summary).replace(/\\\$/g, "$");
         document.getElementById("applicability").textContent = escapeDollars(result.applicability).replace(/\\\$/g, "$");
+        document.getElementById("industry-reason").textContent = result.industryReason || "The text does not provide enough information to determine applicability.";
+        document.getElementById("document-status").textContent = result.documentStatus || "Unclear";
         renderClaimList("affected-results", result.affected);
         renderClaimList("changes-results", result.changes);
         renderClaimList("deadline-results", result.deadlines);
         renderClaimList("cost-results", result.costs);
+
+        const download = document.getElementById("download-results");
+        download.style.display = "block";
+        download.onclick = () => {
+          const markdown = "# RuleChange Results\n\n## Summary\n" + result.summary + "\n\n## Industry result\n" + result.applicability + "\n\n" + (result.industryReason || "") + "\n";
+          const url = URL.createObjectURL(new Blob([markdown], { type: "text/markdown" }));
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "rulechange-results.md";
+          link.click();
+          URL.revokeObjectURL(url);
+        };
 
         results.style.display = "block";
         results.scrollIntoView({ behavior: "smooth", block: "start" });

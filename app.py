@@ -19,7 +19,7 @@ INDUSTRIES = [
 ]
 
 
-def render_claim_list(title: str, items: list[dict]) -> None:
+def render_claim_list(title: str, items: list[dict], type_field: str = "") -> None:
     st.subheader(title)
 
     if not items:
@@ -27,6 +27,8 @@ def render_claim_list(title: str, items: list[dict]) -> None:
         return
 
     for item in items:
+        if type_field and item.get(type_field):
+            st.caption(f"{item[type_field]}")
         st.write(escape_dollars(item["claim"]))
         if item["quote"]:
             quote = escape_dollars(item["quote"])
@@ -35,6 +37,53 @@ def render_claim_list(title: str, items: list[dict]) -> None:
         st.caption(f"Section: {section}")
         badge = "Quote verified" if item.get("verified") else "Quote not verified"
         st.caption(badge)
+        if not item.get("verified"):
+            st.warning("Warning: this quote could not be verified in the pasted text.")
+
+
+def build_markdown(result: dict) -> str:
+    lines = ["# RuleChange Results", "", "## Summary", result["summary"], ""]
+
+    labels = {"yes": "Likely applies", "no": "Likely does not apply", "unclear": "Unclear"}
+    lines.extend([
+        "## Industry result",
+        labels[result["applies_to_industry"]],
+        "",
+        result["industry_reason"],
+        "",
+    ])
+
+    document_labels = {"proposed": "Proposed rule", "final": "Final rule", "unclear": "Unclear"}
+    lines.extend(["## Document status", document_labels[result["document_type"]], ""])
+    if result["document_type"] == "proposed":
+        lines.extend(["This is not final and may change.", ""])
+
+    categories = [
+        ("Who is affected", "affected", ""),
+        ("What's required or changing", "changes", "change_type"),
+        ("Deadlines", "deadlines", "deadline_type"),
+        ("Likely costs", "costs", ""),
+    ]
+
+    for title, key, type_field in categories:
+        lines.extend([f"## {title}", ""])
+        items = result[key]
+        if not items:
+            lines.extend(["Not found in text.", ""])
+            continue
+
+        for item in items:
+            prefix = f"**{item[type_field]}** - " if type_field and item.get(type_field) else ""
+            lines.append(f"- {prefix}{item['claim']}")
+            lines.append(f"  - Quote: \"{item['quote']}\"" if item["quote"] else "  - Quote: (empty)")
+            lines.append(f"  - Section: {item['section'] or 'Section not identified'}")
+            status = "Quote verified" if item.get("verified") else "Quote not verified"
+            lines.append(f"  - Status: {status}")
+            if not item.get("verified"):
+                lines.append("  - Warning: this quote could not be verified in the pasted text.")
+        lines.append("")
+
+    return "\n".join(lines)
 
 
 def get_api_key() -> str:
@@ -92,10 +141,27 @@ def main() -> None:
                     if reason:
                         st.write(escape_dollars(reason))
 
+                    document_type = result["document_type"]
+                    if document_type == "proposed":
+                        st.info("Proposed rule")
+                        st.warning("This is not final and may change.")
+                    elif document_type == "final":
+                        st.info("Final rule")
+                    else:
+                        st.info("Document status: Unclear")
+
                     render_claim_list("Who is affected", result["affected"])
-                    render_claim_list("What changes", result["changes"])
-                    render_claim_list("Deadlines", result["deadlines"])
+                    render_claim_list("What's required or changing", result["changes"], "change_type")
+                    render_claim_list("Deadlines", result["deadlines"], "deadline_type")
                     render_claim_list("Likely costs", result["costs"])
+
+                    st.download_button(
+                        "Download results",
+                        data=build_markdown(result),
+                        file_name="rulechange-results.md",
+                        mime="text/markdown",
+                        use_container_width=True,
+                    )
                 except AnalysisError as error:
                     st.error(escape_dollars(str(error)))
 
