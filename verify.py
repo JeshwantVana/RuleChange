@@ -33,7 +33,7 @@ def quote_is_verified(source: str, quote: str) -> bool:
 
 
 def verify_claim_quotes(source: str, result: dict) -> dict:
-    for key in ("affected", "changes", "deadlines", "costs"):
+    for key in ("affected", "changes", "deadlines", "penalties", "costs"):
         for item in result.get(key, []):
             item["verified"] = quote_is_verified(source, item.get("quote", ""))
     return result

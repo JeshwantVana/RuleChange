@@ -21,6 +21,17 @@ def test_changed_number_fails():
     assert not quote_is_verified(source, "Under $50 million in assets, with costs of $5,000")
 
 
+def test_penalty_exact_quote_is_verified():
+    from verify import verify_claim_quotes
+
+    source = "Section IV.D. Violators are subject to a $10,000 civil penalty."
+    result = {"penalties": [{"claim": "The civil penalty is $10,000.", "quote": "a $10,000 civil penalty", "section": "IV.D."}], "affected": [], "changes": [], "deadlines": [], "costs": []}
+
+    verified = verify_claim_quotes(source, result)
+
+    assert verified["penalties"][0]["verified"] is True
+
+
 def test_made_up_quote_fails():
     source = "Restaurants must post allergen notices."
     assert not quote_is_verified(source, "Restaurants must submit a $10,000 fee.")
