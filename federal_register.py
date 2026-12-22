@@ -78,7 +78,30 @@ def _get_json(url: str, timeout: int = 20):
         raise FederalRegisterError("The Federal Register returned invalid data.")
 
 
-def classify_document_type(raw_type: str) -> str:
+# The API's "type" is often just "Rule", so the specific kind of rule is read
+# from its "action" field (e.g. "Final rule." or "Interim final rule; request
+# for comments."). More specific phrases are checked first.
+ACTION_PREFIXES = (
+    ("interim final rule", "interim_final"),
+    ("direct final rule", "direct_final"),
+    ("proposed rule", "proposed"),
+    ("final rule", "final"),
+    ("final action", "final_action"),
+)
+
+
+def classify_document_type(raw_type: str, action: str = "") -> str:
+    from_type = _classify_type(raw_type)
+    if from_type != "unclear":
+        return from_type
+    normalized_action = str(action or "").strip().lower()
+    for prefix, document_type in ACTION_PREFIXES:
+        if normalized_action.startswith(prefix):
+            return document_type
+    return "unclear"
+
+
+def _classify_type(raw_type: str) -> str:
     normalized = str(raw_type or "").strip().lower()
     if normalized == "proposed rule":
         return "proposed"
@@ -102,7 +125,7 @@ def load_federal_register(link: str, timeout: int = 20) -> dict:
     )
 
     title = str(document.get("title") or "Title not available")
-    document_type = classify_document_type(document.get("type") or "")
+    document_type = classify_document_type(document.get("type") or "", document.get("action") or "")
 
     publication_date = str(document.get("publication_date") or "")
 

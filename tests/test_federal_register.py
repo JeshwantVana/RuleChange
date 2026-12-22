@@ -59,6 +59,23 @@ def test_document_type_mapping(raw_type, expected):
     assert classify_document_type(raw_type) == expected
 
 
+@pytest.mark.parametrize(("action", "expected"), [
+    ("Final rule.", "final"),
+    ("Interim final rule; request for comments.", "interim_final"),
+    ("Direct final rule.", "direct_final"),
+    ("Final action; announcement of effective date.", "final_action"),
+    ("Final amendment; final order.", "unclear"),
+    ("", "unclear"),
+])
+def test_plain_rule_type_uses_action_field(action, expected):
+    # The API returns type "Rule" for most rules; the action says which kind.
+    assert classify_document_type("Rule", action) == expected
+
+
+def test_specific_type_wins_over_action():
+    assert classify_document_type("Proposed Rule", "Final rule.") == "proposed"
+
+
 def test_loads_mock_document_and_text():
     document_response = SimpleNamespace(
         status_code=200,
@@ -100,3 +117,25 @@ def test_timeout():
     with patch("federal_register.requests.get", side_effect=requests.Timeout):
         with pytest.raises(FederalRegisterError, match="timed out"):
             load_federal_register("https://www.federalregister.gov/d/2027-12345")
+
+
+def test_loader_reads_action_when_type_is_plain_rule():
+    document_response = SimpleNamespace(
+        status_code=200,
+        ok=True,
+        headers={"Content-Type": "application/json"},
+        text="",
+        json=lambda: {
+            "title": "Energy Conservation Standards for Consumer Conventional Cooking Products",
+            "type": "Rule",
+            "action": "Final rule.",
+            "publication_date": "2026-12-14",
+            "raw_text_url": "https://www.federalregister.gov/documents/2026-25249.txt",
+        },
+    )
+    text_response = SimpleNamespace(
+        status_code=200, ok=True, headers={"Content-Type": "text/plain"}, text="SUMMARY: DOE is removing standards.",
+    )
+    with patch("federal_register.requests.get", side_effect=[document_response, text_response]):
+        result = load_federal_register("https://www.federalregister.gov/d/2026-25249")
+    assert result["document_type"] == "final"

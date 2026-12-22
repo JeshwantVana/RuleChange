@@ -14,9 +14,6 @@ Built by Jeshwant (Jesh) Vana, Duke University (Economics and Public Policy). In
 
 [LinkedIn](https://www.linkedin.com/in/jeshwantvana/) · [Email](mailto:jkv15@duke.edu)
 
-<!-- TODO: add a screenshot. Save it as docs/screenshot.png and remove this comment. -->
-![RuleChange screenshot](docs/screenshot.png)
-
 ## How it works
 
 1. **Load a rule.** Paste the text, or paste a Federal Register link and the app downloads it. For long rules, the app keeps the key sections (summary, dates, final action, costs) and, if you choose, the regulatory text.
@@ -36,7 +33,7 @@ Tested on 5 unseen Federal Register rules: all 11 effective and compliance dates
 | FDA uniform compliance date ([2026-24517](https://www.federalregister.gov/d/2026-24517)) | Correct | Final action ✓ | |
 | HIPAA privacy ([2026-23429](https://www.federalregister.gov/d/2026-23429)) | Correct | Final rule ✓ | |
 | EPA facility response plans ([2026-20849](https://www.federalregister.gov/d/2026-20849)) | Correct | Final rule ✓ | |
-| CBP foreign importers ([2026-22735](https://www.federalregister.gov/d/2026-22735)) | Correct | Interim final rule ✗ | Labeled as a final rule |
+| CBP foreign importers ([2026-22735](https://www.federalregister.gov/d/2026-22735)) | Correct | Interim final rule ✗ | Labeled as a final rule. Fixed: rules loaded by link now take their type from the Federal Register API. |
 | FCC call consent ([2026-21821](https://www.federalregister.gov/d/2026-21821)) | Correct | Final rule ✓ | |
 
 Misses across the 5 rules:
