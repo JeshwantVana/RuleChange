@@ -240,8 +240,9 @@ def get_limiter() -> DailyLimiter:
     return DailyLimiter()
 
 
-@st.cache_data
 def load_example(slug: str) -> dict:
+    # Not cached on purpose: st.cache_data would keep serving an old copy
+    # after the JSON file changes on a redeploy. The files are tiny.
     return json.loads((EXAMPLES_DIR / f"{slug}.json").read_text())
 
 

@@ -64,3 +64,12 @@ def test_footer_has_github_linkedin_and_email():
     assert GITHUB_URL == "https://github.com/JeshwantVana/RuleChange"
     assert "linkedin.com" in LINKEDIN_URL
     assert "@" in CONTACT_EMAIL
+
+
+def test_load_example_sees_updated_file(tmp_path, monkeypatch):
+    import app
+    monkeypatch.setattr(app, "EXAMPLES_DIR", tmp_path)
+    (tmp_path / "demo.json").write_text('{"industry": "Energy"}')
+    assert app.load_example("demo")["industry"] == "Energy"
+    (tmp_path / "demo.json").write_text('{"industry": "Manufacturing"}')
+    assert app.load_example("demo")["industry"] == "Manufacturing"
