@@ -46,13 +46,13 @@ def extract_document_number(link: str) -> str:
     if parsed.hostname not in FEDERAL_REGISTER_HOSTS:
         raise FederalRegisterError("Only federalregister.gov links are accepted.")
 
-    path = unquote(parsed.path)
+    full_url = unquote(link)
     patterns = (
-        r"/documents/(?:\d{4}/\d{1,2}/\d{1,2}/)?([0-9]{4}-[0-9]+)(?:/|$)",
-        r"/d/([0-9]{4}-[0-9]+)(?:/|$)",
+        r"(?:^|/|[?&#=])([0-9]{4}-[0-9]+)(?:[/?#&]|$)",
+        r"([0-9]{4}-[0-9]+)",
     )
     for pattern in patterns:
-        match = re.search(pattern, path, re.IGNORECASE)
+        match = re.search(pattern, full_url, re.IGNORECASE)
         if match:
             return match.group(1)
 
@@ -78,6 +78,21 @@ def _get_json(url: str, timeout: int = 20):
         raise FederalRegisterError("The Federal Register returned invalid data.")
 
 
+def classify_document_type(raw_type: str) -> str:
+    normalized = str(raw_type or "").strip().lower()
+    if normalized == "proposed rule":
+        return "proposed"
+    if normalized == "interim final rule":
+        return "interim_final"
+    if normalized == "direct final rule":
+        return "direct_final"
+    if normalized == "final rule":
+        return "final"
+    if normalized == "final action":
+        return "final_action"
+    return "unclear"
+
+
 def load_federal_register(link: str, timeout: int = 20) -> dict:
     document_number = extract_document_number(link)
 
@@ -87,13 +102,7 @@ def load_federal_register(link: str, timeout: int = 20) -> dict:
     )
 
     title = str(document.get("title") or "Title not available")
-    raw_type = str(document.get("type") or "").strip().lower()
-    if raw_type == "proposed rule":
-        document_type = "proposed"
-    elif raw_type == "final rule":
-        document_type = "final"
-    else:
-        document_type = "unclear"
+    document_type = classify_document_type(document.get("type") or "")
 
     publication_date = str(document.get("publication_date") or "")
 

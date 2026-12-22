@@ -117,12 +117,19 @@ def split_rule_sections(text: str) -> list[tuple[str, str]]:
 def top_level_sections(text: str) -> list[tuple[str, str]]:
     matches = []
 
-    for match in re.finditer(r"(?im)^\s*(SUMMARY|DATES)\s*$", text):
-        matches.append((match.start(), match.end(), match.group(1).upper(), ""))
+    preamble_matches = list(re.finditer(r"(?im)^\s*(SUMMARY|DATES)(?::\s*.*)?$", text))
+    preamble_boundaries = re.compile(
+        r"(?im)^\s*(?:SUMMARY:|DATES:|FOR FURTHER INFORMATION CONTACT:|SUPPLEMENTARY INFORMATION:|I\. Background).*?$"
+    )
+    for preamble_match in preamble_matches:
+        heading = preamble_match.group(1).upper()
+        end_match = preamble_boundaries.search(text, preamble_match.end())
+        section_end = end_match.start() if end_match else len(text)
+        matches.append((preamble_match.start(), preamble_match.end(), heading, "", section_end))
 
-    roman_pattern = re.compile(r"(?im)^\s*((?:I|II|III|IV|V|VI|VII|VIII|IX|X)(?:\.[A-Z]+)*\.)\s+(.+)$")
+    roman_pattern = re.compile(r"(?m)^\s*((?:I|II|III|IV|V|VI|VII|VIII|IX|X)(?:\.[A-Z]+)*\.)\s+(.+)$")
     for match in roman_pattern.finditer(text):
-        matches.append((match.start(), match.end(), match.group(1).strip(), match.group(2).strip()))
+        matches.append((match.start(), match.end(), match.group(1).strip(), match.group(2).strip(), None))
 
     matches.sort(key=lambda item: item[0])
     if not matches:
@@ -131,11 +138,11 @@ def top_level_sections(text: str) -> list[tuple[str, str]]:
     excluded = re.compile(r"(?i)^(?:contact|table of contents|footnotes?|signatures?|list of subjects)")
     sections = []
     for index, match in enumerate(matches):
-        start, end, heading, title = match
+        start, end, heading, title, explicit_end = match
         label = f"{heading} {title}".strip()
         if excluded.search(title):
             continue
-        section_end = matches[index + 1][0] if index + 1 < len(matches) else len(text)
+        section_end = explicit_end or (matches[index + 1][0] if index + 1 < len(matches) else len(text))
         content = text[start:section_end].strip()
         if content:
             sections.append((label, content))
@@ -175,6 +182,32 @@ def find_inline_section(text: str) -> str:
 
 def estimate_tokens(text: str) -> int:
     return max(0, (len(text) + 3) // 4)
+
+
+def extract_subsection(content: str, heading_pattern: str) -> Optional[Tuple[str, str]]:
+    match = re.search(heading_pattern, content, re.IGNORECASE | re.MULTILINE)
+    if not match:
+        return None
+
+    next_heading = re.search(
+        r"(?m)^\s*(?:[A-Z]\.\s+|(?:I|II|III|IV|V|VI|VII|VIII|IX|X)\.\s+)",
+        content[match.end():],
+    )
+    end = match.end() + next_heading.start() if next_heading else len(content)
+    heading = re.sub(r"\s+", " ", match.group(0)).strip()
+    return heading, content[match.start():end].strip()
+
+
+def split_into_fitting_pieces(content: str) -> List[str]:
+    subsection_matches = list(re.finditer(r"(?m)^\s*[A-Z]\.\s+[^\n]+", content))
+    if len(subsection_matches) > 1:
+        pieces = []
+        for index, match in enumerate(subsection_matches):
+            end = subsection_matches[index + 1].start() if index + 1 < len(subsection_matches) else len(content)
+            pieces.append(content[match.start():end].strip())
+        return [piece for piece in pieces if piece]
+
+    return [paragraph.strip() for paragraph in re.split(r"\n\s*\n", content) if paragraph.strip()]
 
 
 def choose_sections(text: str, mode: str, own_names: Optional[List[str]] = None) -> Tuple[List[Tuple[str, str]], str]:
@@ -238,25 +271,26 @@ def choose_sections(text: str, mode: str, own_names: Optional[List[str]] = None)
                 return True
 
             piece_reports.append({"name": heading, "characters": len(content), "included": False})
-            if len(content) <= remaining:
+            separator_chars = 2 if chosen else 0
+            if len(content) + separator_chars <= remaining:
                 chosen.append((heading, content))
                 chosen_names.add(heading)
-                remaining -= len(content)
+                remaining -= len(content) + separator_chars
                 piece_reports[-1]["included"] = True
                 return True
 
             if split_long:
-                parts = re.split(r"(?m)^\s*(?:[A-Z]?\d+(?:\.\d+)*\.?\s+|\([a-zA-Z0-9]+\)\s+)", content)
-                parts = [part.strip() for part in parts if part.strip()]
-                if len(parts) > 1:
+                parts = split_into_fitting_pieces(content)
+                if len(parts) > 1 or (len(parts) == 1 and len(parts[0]) < len(content)):
                     included_chars = 0
                     for part_index, part in enumerate(parts):
-                        if len(part) > remaining:
+                        separator_chars = 2 if chosen else 0
+                        if len(part) + separator_chars > remaining:
                             break
                         label = f"{heading} - first subsection" if part_index == 0 else f"{heading} - subsection {part_index + 1}"
                         chosen.append((label, part))
                         chosen_names.add(heading)
-                        remaining -= len(part)
+                        remaining -= len(part) + separator_chars
                         included_chars += len(part)
                     piece_reports[-1]["included"] = included_chars > 0
                     piece_reports[-1]["characters"] = included_chars
@@ -273,10 +307,16 @@ def choose_sections(text: str, mode: str, own_names: Optional[List[str]] = None)
         for heading, content in summary_dates:
             add_item(heading, content)
 
+        for heading, content in sections:
+            if "GRACE PERIOD" in heading.upper():
+                add_item(heading, content)
+
         closest_summary = []
         for heading, content in sections:
-            heading_upper = heading.upper()
-            if "SUMMARY OF THE FINAL RULE" in heading_upper or heading_upper.startswith("SUMMARY"):
+            subsection = extract_subsection(content, r"^[A-Z]\.\s+Summary of the Final Rule\s*$")
+            if subsection:
+                closest_summary.append((f"{heading} - {subsection[0]}", subsection[1]))
+            elif "SUMMARY OF THE FINAL RULE" in heading.upper():
                 closest_summary.append((heading, content))
         for heading, content in closest_summary:
             if heading not in chosen_names:
@@ -285,7 +325,7 @@ def choose_sections(text: str, mode: str, own_names: Optional[List[str]] = None)
         final_action = []
         for heading, content in sections:
             combined = f"{heading}\n{content}".lower()
-            if "final action" in combined or "amendment" in combined or "amends" in combined:
+            if "amendment" in heading.lower() or "amend" in heading.lower() or "final action" in heading.lower():
                 final_action.append((heading, content))
         for heading, content in final_action:
             if heading not in chosen_names:
@@ -312,6 +352,8 @@ def choose_sections(text: str, mode: str, own_names: Optional[List[str]] = None)
                     score += 2
                 if re.search(r"\b(?:cost|costs|saving|savings|avoided)\b", lower):
                     score += 1
+                if len(paragraph) <= 1500:
+                    score += 2
                 cost_candidates.append((score, heading, paragraph))
 
         cost_candidates.sort(key=lambda item: item[0], reverse=True)

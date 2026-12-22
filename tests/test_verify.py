@@ -32,6 +32,18 @@ def test_penalty_exact_quote_is_verified():
     assert verified["penalties"][0]["verified"] is True
 
 
+def test_quote_does_not_join_passages():
+    source = "The filing begins July 1, 2027. The grace period ends October 1, 2027."
+    assert not quote_is_verified(source, "The filing begins July 1, 2027. ... The grace period ends October 1, 2027.")
+
+
+def test_08494_quote_missing_considered_is_not_verified():
+    source = "This rule is considered an Executive Order 14192 deregulatory action."
+    quote = "This rule is an Executive Order 14192 deregulatory action"
+    assert not quote_is_verified(source, quote)
+    assert quote_is_verified(source, "This rule is considered an Executive Order 14192 deregulatory action")
+
+
 def test_made_up_quote_fails():
     source = "Restaurants must post allergen notices."
     assert not quote_is_verified(source, "Restaurants must submit a $10,000 fee.")

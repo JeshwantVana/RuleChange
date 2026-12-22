@@ -14,8 +14,8 @@ VALID_RESULT = {
     "document_type": "final",
     "summary": "A lender reporting requirement.",
     "affected": [{"claim": "Lenders are affected.", "quote": "Lenders making over 100 loans a year", "section": "Sec. 1"}],
-    "changes": [{"claim": "Reports are required quarterly.", "quote": "must report loan data quarterly", "section": "Sec. 1", "obligation_type": "Required", "change_type": "Requirement"}, {"claim": "The previous pilot-light requirement applies again.", "quote": "pilot-light requirement", "section": "II.", "obligation_type": "Required", "change_type": "Reinstated"}],
-    "deadlines": [{"claim": "Reporting begins July 1, 2027.", "quote": "beginning July 1, 2027", "section": "Sec. 1", "deadline_type": "Effective date"}],
+    "changes": [{"claim": "Reports are required quarterly.", "quote": "must report loan data quarterly", "section": "Sec. 1", "obligation_type": "Required", "change_type": "Requirement", "old_value": "", "new_value": ""}, {"claim": "The previous pilot-light requirement applies again.", "quote": "pilot-light requirement", "section": "II.", "obligation_type": "Required", "change_type": "Reinstated", "old_value": "Previous rule", "new_value": "Reinstated rule"}],
+    "deadlines": [{"claim": "Reporting begins July 1, 2027.", "quote": "beginning July 1, 2027", "section": "Sec. 1", "deadline_type": "Effective date", "change_type": "Changed", "old_value": "July 1, 2026", "new_value": "July 1, 2027"}],
     "penalties": [{"claim": "A $10,000 penalty applies.", "quote": "$10,000 penalty", "section": "IV.D."}],
     "costs": [{"claim": "The rule avoids $50,000 in compliance costs.", "quote": "$50,000", "section": "IV.B.", "cost_type": "Savings"}],
 }
@@ -70,6 +70,59 @@ def test_invalid_json():
 
         with pytest.raises(analyze.AnalysisError, match="invalid JSON"):
             analyze.analyze_rule("Sec. 1. Test text.", "Other", "test-key")
+
+
+def test_uniform_compliance_date_is_in_deadlines():
+    payload = dict(VALID_RESULT)
+    payload["deadlines"] = [
+        {"claim": "All covered institutions uniformly comply by January 1, 2028.", "quote": "uniform compliance date of January 1, 2028", "section": "DATES", "deadline_type": "Compliance date", "old_value": "", "new_value": "January 1, 2028"},
+    ]
+
+    assert analyze.validate_result(payload)["deadlines"] == payload["deadlines"]
+
+
+def test_changed_deadline_requires_real_old_and_new_values():
+    deadline = {
+        "claim": "The compliance date moved.",
+        "quote": "compliance date moved",
+        "section": "DATES",
+        "deadline_type": "Compliance date",
+        "change_type": "Changed",
+        "old_value": "Not stated",
+        "new_value": "January 1, 2028",
+    }
+    payload = dict(VALID_RESULT)
+    payload["deadlines"] = [deadline]
+
+    with pytest.raises(analyze.AnalysisError, match="old value"):
+        analyze.validate_result(payload)
+
+
+def test_compliance_and_grace_period_deadline_payload_is_valid():
+    payload = dict(VALID_RESULT)
+    payload["deadlines"] = [
+        {"claim": "Tier A complies by January 1, 2028.", "quote": "January 1, 2028", "section": "DATES", "deadline_type": "Compliance date", "old_value": "", "new_value": "January 1, 2028"},
+        {"claim": "Tier B complies by July 1, 2028.", "quote": "July 1, 2028", "section": "DATES", "deadline_type": "Compliance date", "old_value": "", "new_value": "July 1, 2028"},
+        {"claim": "The first report is due March 31, 2029.", "quote": "March 31, 2029", "section": "DATES", "deadline_type": "Filing deadline", "old_value": "", "new_value": "March 31, 2029"},
+        {"claim": "Tier A has a 90-day grace period.", "quote": "90-day grace period", "section": "V.", "deadline_type": "Other", "old_value": "", "new_value": "90 days"},
+    ]
+
+    assert analyze.validate_result(payload)["deadlines"] == payload["deadlines"]
+
+
+def test_exact_old_rule_value_is_preserved():
+    payload = dict(VALID_RESULT)
+    payload["changes"] = [{
+        "claim": "The previous threshold is replaced.",
+        "quote": "institutions originating at least 1,000 covered credit transactions",
+        "section": "IV.B.",
+        "obligation_type": "Definition",
+        "change_type": "Changed",
+        "old_value": "institutions originating at least 1,000 covered credit transactions",
+        "new_value": "institutions originating at least 500 covered credit transactions",
+    }]
+
+    assert analyze.validate_result(payload)["changes"][0]["old_value"] == "institutions originating at least 1,000 covered credit transactions"
 
 
 def test_duplicate_claims_are_removed():

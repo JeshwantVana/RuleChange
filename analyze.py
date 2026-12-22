@@ -22,7 +22,7 @@ ANALYSIS_TOOL = {
             "is_regulation": {"type": "boolean"},
             "applies_to_industry": {"type": "string", "enum": ["yes", "no", "unclear"]},
             "industry_reason": {"type": "string"},
-            "document_type": {"type": "string", "enum": ["proposed", "final", "unclear"]},
+            "document_type": {"type": "string", "enum": ["proposed", "interim_final", "direct_final", "final", "final_action", "unclear"]},
             "summary": {"type": "string"},
             "affected": {
                 "type": "array",
@@ -45,10 +45,12 @@ ANALYSIS_TOOL = {
                         "claim": {"type": "string"},
                         "quote": {"type": "string"},
                         "section": {"type": "string"},
-                        "obligation_type": {"type": "string", "enum": ["Required", "Prohibited", "Recommended", "Optional"]},
+                        "obligation_type": {"type": "string", "enum": ["Required", "Prohibited", "Recommended", "Optional", "Definition", "No longer covered", "No longer required"]},
                         "change_type": {"type": "string", "enum": ["New", "Changed", "Removed", "Reinstated", "Requirement"]},
+                        "old_value": {"type": "string"},
+                        "new_value": {"type": "string"},
                     },
-                    "required": ["claim", "quote", "section", "obligation_type", "change_type"],
+                    "required": ["claim", "quote", "section", "obligation_type", "change_type", "old_value", "new_value"],
                     "additionalProperties": False,
                 },
             },
@@ -60,9 +62,12 @@ ANALYSIS_TOOL = {
                         "claim": {"type": "string"},
                         "quote": {"type": "string"},
                         "section": {"type": "string"},
-                        "deadline_type": {"type": "string", "enum": ["Comment deadline", "Effective date", "Compliance date", "Recurring", "Other"]},
+                        "deadline_type": {"type": "string", "enum": ["Comment deadline", "Effective date", "Compliance date", "Filing deadline", "Recurring", "Other"]},
+                        "change_type": {"type": "string", "enum": ["Changed"]},
+                        "old_value": {"type": "string"},
+                        "new_value": {"type": "string"},
                     },
-                    "required": ["claim", "quote", "section", "deadline_type"],
+                    "required": ["claim", "quote", "section", "deadline_type", "old_value", "new_value"],
                     "additionalProperties": False,
                 },
             },
@@ -128,7 +133,7 @@ def validate_result(value: Any) -> dict:
     if not isinstance(value.get("industry_reason"), str):
         raise AnalysisError("The API returned an invalid industry reason.")
 
-    if value.get("document_type") not in {"proposed", "final", "unclear"}:
+    if value.get("document_type") not in {"proposed", "interim_final", "direct_final", "final", "final_action", "unclear"}:
         raise AnalysisError("The API returned an invalid document type.")
 
     if not isinstance(value.get("summary"), str):
@@ -148,15 +153,22 @@ def validate_result(value: Any) -> dict:
                 if item.get("cost_type") not in {"Cost", "Savings"}:
                     raise AnalysisError("The API returned an invalid cost type.")
             if key == "changes":
-                required_fields.extend(["obligation_type", "change_type"])
-                if item.get("obligation_type") not in {"Required", "Prohibited", "Recommended", "Optional"}:
+                required_fields.extend(["obligation_type", "change_type", "old_value", "new_value"])
+                if item.get("obligation_type") not in {"Required", "Prohibited", "Recommended", "Optional", "Definition", "No longer covered", "No longer required"}:
                     raise AnalysisError("The API returned an invalid obligation type.")
                 if item.get("change_type") not in {"New", "Changed", "Removed", "Reinstated", "Requirement"}:
                     raise AnalysisError("The API returned an invalid change type.")
             if key == "deadlines":
-                required_fields.append("deadline_type")
-                if item.get("deadline_type") not in {"Comment deadline", "Effective date", "Compliance date", "Recurring", "Other"}:
+                required_fields.extend(["deadline_type", "old_value", "new_value"])
+                if item.get("deadline_type") not in {"Comment deadline", "Effective date", "Compliance date", "Filing deadline", "Recurring", "Other"}:
                     raise AnalysisError("The API returned an invalid deadline type.")
+                if item.get("change_type", "") not in {"", "Changed"}:
+                    raise AnalysisError("The API returned an invalid deadline change type.")
+                if item.get("change_type") == "Changed":
+                    if not item.get("old_value") or item.get("old_value") == "Not stated":
+                        raise AnalysisError("Changed deadlines require an old value.")
+                    if not item.get("new_value") or item.get("new_value") == "Not stated":
+                        raise AnalysisError("Changed deadlines require a new value.")
             if not all(isinstance(item.get(field), str) for field in required_fields):
                 raise AnalysisError(f"The API returned an incomplete {key} item.")
 
@@ -209,7 +221,7 @@ def analyze_rule(regulation_text: str, industry: str, api_key: str, document_typ
 
     client = genai.Client(api_key=api_key)
     prompt = build_analysis_prompt(regulation_text, industry)
-    if document_type_hint in {"proposed", "final"}:
+    if document_type_hint in {"proposed", "interim_final", "direct_final", "final", "final_action"}:
         prompt += f"\n\nDocument type supplied by the Federal Register: {document_type_hint}. Use this instead of guessing."
 
     def request_model(model_name: str):
@@ -257,7 +269,7 @@ def analyze_rule(regulation_text: str, industry: str, api_key: str, document_typ
             raise AnalysisError("Gemini returned an API error. Please try again later.")
 
         if status_callback:
-            status_callback("Gemini is busy, trying again...")
+            status_callback("Processing is taking longer than usual...")
         time.sleep(5)
 
         try:
@@ -279,7 +291,7 @@ def analyze_rule(regulation_text: str, industry: str, api_key: str, document_typ
                 raise AnalysisError("The Gemini retry failed. Please try again shortly.")
 
             if status_callback:
-                status_callback("Gemini is busy, trying a backup model...")
+                status_callback("Processing with an alternate service...")
 
             try:
                 response = request_model(BACKUP_MODEL)

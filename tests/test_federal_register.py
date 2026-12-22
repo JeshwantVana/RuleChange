@@ -6,6 +6,7 @@ import requests
 
 from federal_register import (
     FederalRegisterError,
+    classify_document_type,
     clean_html,
     extract_document_number,
     load_federal_register,
@@ -15,6 +16,16 @@ from federal_register import (
 def test_accepts_https_federal_register_document_link():
     link = "https://www.federalregister.gov/documents/2027/07/01/2027-12345/test-rule"
     assert extract_document_number(link) == "2027-12345"
+
+
+def test_accepts_document_number_in_url_query():
+    link = "https://www.federalregister.gov/documents/2026/12/18/2026-08494/rule-title?utm_source=test"
+    assert extract_document_number(link) == "2026-08494"
+
+
+def test_accepts_document_number_near_end_of_fragment():
+    link = "https://www.federalregister.gov/d/2026-25249#2026-25249"
+    assert extract_document_number(link) == "2026-25249"
 
 
 def test_accepts_https_federalregister_domain_without_www():
@@ -35,6 +46,17 @@ def test_rejects_non_https_or_wrong_host(link):
 def test_clean_html_removes_tags_and_preserves_text():
     html = "<html><body><h1>Sec. 1</h1><p>Cost is $4,000.</p></body></html>"
     assert clean_html(html) == "Sec. 1\nCost is $4,000."
+
+
+@pytest.mark.parametrize(("raw_type", "expected"), [
+    ("Proposed Rule", "proposed"),
+    ("Interim Final Rule", "interim_final"),
+    ("Direct Final Rule", "direct_final"),
+    ("Final Rule", "final"),
+    ("Final Action", "final_action"),
+])
+def test_document_type_mapping(raw_type, expected):
+    assert classify_document_type(raw_type) == expected
 
 
 def test_loads_mock_document_and_text():

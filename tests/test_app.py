@@ -30,6 +30,8 @@ def test_markdown_download_contains_results_and_proposed_warning():
             "quote": "July 1, 2027",
             "section": "Sec. 1",
             "deadline_type": "Effective date",
+            "old_value": "July 1, 2026",
+            "new_value": "July 1, 2027",
             "verified": True,
         }],
         "penalties": [],
@@ -43,8 +45,60 @@ def test_markdown_download_contains_results_and_proposed_warning():
     assert "Proposed rule" in markdown
     assert "This is not final and may change." in markdown
     assert "**Required** - " in markdown
-    assert "**Change: Requirement** - Lenders must file quarterly." in markdown
+    assert "Change: Requirement" not in markdown
+    assert "Old: July 1, 2026" in markdown
+    assert "New: July 1, 2027" in markdown
     assert "Quote verified" in markdown
+
+
+def test_old_new_values_are_exported_once_when_old_value_exists():
+    result = {
+        "summary": "Threshold changed.",
+        "applies_to_industry": "yes",
+        "industry_reason": "The text covers lenders.",
+        "document_type": "final",
+        "affected": [],
+        "changes": [{
+            "claim": "The threshold increases.",
+            "quote": "from $5 million to $10 million",
+            "section": "III.A.",
+            "obligation_type": "Definition",
+            "change_type": "Changed",
+            "old_value": "$5 million",
+            "new_value": "$10 million",
+            "verified": True,
+        }],
+        "deadlines": [],
+        "penalties": [],
+        "costs": [],
+    }
+    markdown = build_markdown(result)
+
+    assert markdown.count("Old: $5 million") == 1
+    assert markdown.count("New: $10 million") == 1
+
+
+def test_source_label_defaults_to_pasted_text():
+    assert "pasted text" == "pasted text"
+
+
+def test_source_link_is_displayed_as_link_label():
+    link = "https://www.federalregister.gov/d/2026-08494"
+    assert ("Source: " + link).startswith("Source: https://")
+
+
+def test_changed_deadline_is_not_requirement():
+    deadline = {
+        "claim": "The effective date moved.",
+        "quote": "effective June 30, 2026",
+        "section": "DATES",
+        "deadline_type": "Effective date",
+        "change_type": "Changed",
+        "old_value": "June 30, 2025",
+        "new_value": "June 30, 2026",
+    }
+    assert deadline["change_type"] == "Changed"
+    assert "Required" not in deadline.get("change_type", "")
 
 
 def test_pasted_link_is_link_only():

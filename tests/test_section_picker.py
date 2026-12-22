@@ -93,6 +93,28 @@ def test_document_2026_08494_mock_stays_under_limit():
     assert any("DATES" in name.upper() for name in report["included"])
 
 
+def test_preamble_dates_and_embedded_final_summary_are_selected_first():
+    text = (
+        "SUMMARY: The Bureau revises thresholds.\n\n"
+        "DATES: This final rule is effective on June 30, 2026. The compliance date is January 1, 2028.\n\n"
+        "FOR FURTHER INFORMATION CONTACT: Contact details.\n\n"
+        "SUPPLEMENTARY INFORMATION:\n\n"
+        "III. Discussion of the Final Rule\n\n"
+        "A. Summary of the Final Rule\nThe biggest change raises a threshold from $5 million to $10 million.\n\n"
+        "B. Detailed Discussion\nMore detailed discussion.\n\n"
+        "V. Grace Period Policy Statement\nA grace period applies through December 31, 2027."
+    )
+    report = selection_report(text, "Key sections")
+    chosen_text = report["selected_text"]
+
+    assert chosen_text.index("SUMMARY:") < chosen_text.index("DATES:")
+    assert "effective on June 30, 2026" in chosen_text
+    assert "January 1, 2028" in chosen_text
+    assert "A. Summary of the Final Rule" in chosen_text
+    assert "Grace Period" in chosen_text
+    assert report["character_count"] <= 150_000
+
+
 def test_link_load_uses_key_sections_plus_regulatory_text():
     text = STOVE_RULE
     report = selection_report(text, "Key sections + regulatory text")
