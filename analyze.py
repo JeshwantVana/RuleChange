@@ -212,7 +212,7 @@ def get_http_status(error: Exception) -> Optional[int]:
     return None
 
 
-def analyze_rule(regulation_text: str, industry: str, api_key: str, document_type_hint: str = "", status_callback: Optional[Callable[[str], None]] = None) -> dict:
+def analyze_rule(regulation_text: str, industry: str, api_key: str, document_type_hint: str = "", status_callback: Optional[Callable[[str], None]] = None, before_request: Optional[Callable[[], None]] = None) -> dict:
     if not api_key:
         raise AnalysisError("Missing Gemini API key. Add GEMINI_API_KEY to Streamlit secrets.")
 
@@ -225,6 +225,8 @@ def analyze_rule(regulation_text: str, industry: str, api_key: str, document_typ
         prompt += f"\n\nDocument type supplied by the Federal Register: {document_type_hint}. Use this instead of guessing."
 
     def request_model(model_name: str):
+        if before_request:
+            before_request()  # may raise AnalysisError, e.g. when the daily limit is reached
         print(f"MODEL: {model_name}")
         try:
             result = client.models.generate_content(
@@ -248,6 +250,8 @@ def analyze_rule(regulation_text: str, industry: str, api_key: str, document_typ
     try:
         response = request_model(MODEL)
         used_model = MODEL
+    except AnalysisError:
+        raise
     except Exception as error:
         status = get_http_status(error)
         message = str(error)
@@ -275,6 +279,8 @@ def analyze_rule(regulation_text: str, industry: str, api_key: str, document_typ
         try:
             response = request_model(MODEL)
             used_model = MODEL
+        except AnalysisError:
+            raise
         except Exception as retry_error:
             retry_status = get_http_status(retry_error)
             print(f"ERROR_MESSAGE: {retry_error}")
@@ -296,6 +302,8 @@ def analyze_rule(regulation_text: str, industry: str, api_key: str, document_typ
             try:
                 response = request_model(BACKUP_MODEL)
                 used_model = BACKUP_MODEL
+            except AnalysisError:
+                raise
             except Exception as backup_error:
                 backup_status = get_http_status(backup_error)
                 print(f"ERROR_MESSAGE: {backup_error}")

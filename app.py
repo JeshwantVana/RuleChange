@@ -1,10 +1,15 @@
+import copy
+import hashlib
 import html
+import json
+from pathlib import Path
 
 import streamlit as st
 
 from analyze import AnalysisError, MAX_TEXT_LENGTH, analyze_rule
 from federal_register import FederalRegisterError, load_federal_register
 from text_cleanup import clean_regulation_text, split_rule_sections, top_level_sections, choose_sections, estimate_tokens, selection_report
+from usage_limit import LIMIT_MESSAGE, DailyLimiter
 from verify import verify_claim_quotes
 
 
@@ -185,6 +190,24 @@ def build_markdown(result: dict) -> str:
         lines.append("")
 
     return "\n".join(lines)
+
+
+SAMPLE_PATH = Path(__file__).with_name("sample_result.json")
+
+
+@st.cache_resource
+def get_limiter() -> DailyLimiter:
+    """One limiter for the whole server, shared by every visitor."""
+    return DailyLimiter()
+
+
+@st.cache_data
+def load_sample() -> dict:
+    return json.loads(SAMPLE_PATH.read_text())
+
+
+def analysis_cache_key(text: str, industry: str) -> str:
+    return hashlib.sha256(f"{industry}\0{text}".encode("utf-8")).hexdigest()
 
 
 def get_api_key() -> str:
@@ -601,7 +624,27 @@ def main() -> None:
             if old_text != current_analysis_text or old_industry != industry:
                 st.warning("Out of date: the rule text or industry changed since this result was generated.")
 
-        analyze_clicked = st.button("Analyze rule", type="primary", icon=":material/bolt:", use_container_width=True)
+        analyze_col, sample_col = st.columns([3, 1])
+        analyze_clicked = analyze_col.button("Analyze rule", type="primary", icon=":material/bolt:", use_container_width=True)
+        sample_clicked = sample_col.button("Try a sample", icon=":material/science:", use_container_width=True)
+
+        limiter = get_limiter()
+        st.caption(f"{limiter.remaining()} of {limiter.limit} free analyses left today (resets at midnight Pacific).")
+
+    if sample_clicked:
+        sample = load_sample()
+        st.info(
+            "Sample result: a saved example for a short restaurant rule, so Gemini was not called. "
+            f'Rule text: "{escape_dollars(sample["text"])}"'
+        )
+        render_results(
+            verify_claim_quotes(sample["text"], copy.deepcopy(sample["result"])),
+            sample["industry"],
+            "saved sample",
+            "Not found in text",
+            heading="Sample result",
+        )
+        return
 
     if not analyze_clicked:
         return
@@ -619,31 +662,51 @@ def main() -> None:
         st.error("The selected sections are too long. Choose fewer sections before analyzing.")
         return
 
-    api_key = get_api_key()
-    if not api_key:
-        st.error(escape_dollars("Missing API key. Add GEMINI_API_KEY to Streamlit secrets."))
-        return
-
     analysis_text = st.session_state.get("selected_rule_text", regulation_text)
     if not analysis_text:
         st.error("Select at least one section to analyze.")
         return
 
-    try:
-        with st.spinner("Processing rule..."):
-            busy_status = st.empty()
-            busy_status.info("Processing the rule...")
-            result = analyze_rule(
-                analysis_text,
-                industry,
-                api_key,
-                st.session_state.get("federal_document_type", ""),
-                status_callback=lambda message: busy_status.info(message),
-            )
-        busy_status.empty()
-    except AnalysisError as error:
-        st.error(escape_dollars(str(error)))
-        return
+    # Same text + industry already analyzed in this session: reuse it, don't call Gemini.
+    cache = st.session_state.setdefault("analysis_cache", {})
+    cache_key = analysis_cache_key(analysis_text, industry)
+    if cache_key in cache:
+        result = copy.deepcopy(cache[cache_key])
+        st.caption("Showing your earlier result for this text and industry. Gemini was not called again.")
+    else:
+        if limiter.remaining() == 0:
+            st.warning(LIMIT_MESSAGE)
+            return
+
+        api_key = get_api_key()
+        if not api_key:
+            st.error(escape_dollars("Missing API key. Add GEMINI_API_KEY to Streamlit secrets."))
+            return
+
+        def count_gemini_call() -> None:
+            if not limiter.try_use():
+                raise AnalysisError(LIMIT_MESSAGE)
+
+        try:
+            with st.spinner("Processing rule..."):
+                busy_status = st.empty()
+                busy_status.info("Processing the rule...")
+                result = analyze_rule(
+                    analysis_text,
+                    industry,
+                    api_key,
+                    st.session_state.get("federal_document_type", ""),
+                    status_callback=lambda message: busy_status.info(message),
+                    before_request=count_gemini_call,
+                )
+            busy_status.empty()
+        except AnalysisError as error:
+            if str(error) == LIMIT_MESSAGE:
+                st.warning(LIMIT_MESSAGE)
+            else:
+                st.error(escape_dollars(str(error)))
+            return
+        cache[cache_key] = copy.deepcopy(result)
 
     st.session_state.result_fingerprint = (analysis_text, industry)
     result = verify_claim_quotes(analysis_text, result)
@@ -654,9 +717,13 @@ def main() -> None:
     elif not federal_document_type:
         result["document_type"] = "unclear"
 
-    source_label = st.session_state.get("source_label", "pasted text")
+    missing_message = "Not found in the selected sections" if main_sections else "Not found in text"
+    render_results(result, industry, st.session_state.get("source_label", "pasted text"), missing_message)
+
+
+def render_results(result: dict, industry: str, source_label: str, missing_message: str, heading: str = "Results") -> None:
     st.markdown(
-        f'<div class="rc-results-head"><h2>Results</h2>'
+        f'<div class="rc-results-head"><h2>{html.escape(heading)}</h2>'
         f'<div class="rc-meta">Industry: <b>{html.escape(industry)}</b> · Source: {escape_dollars(html.escape(source_label))}</div></div>',
         unsafe_allow_html=True,
     )
@@ -703,7 +770,6 @@ def main() -> None:
     )
     st.markdown(f'<div class="rc-stats">{stats}</div>', unsafe_allow_html=True)
 
-    missing_message = "Not found in the selected sections" if main_sections else "Not found in text"
     for title, key, type_field in categories:
         render_claim_list(title, result[key], type_field, missing_message)
 
@@ -711,7 +777,7 @@ def main() -> None:
     st.download_button(
         "Download results",
         data=build_markdown(result),
-        file_name="rulechange-results.md",
+        file_name="rulechange-sample.md" if heading == "Sample result" else "rulechange-results.md",
         mime="text/markdown",
         icon=":material/download:",
         use_container_width=True,
