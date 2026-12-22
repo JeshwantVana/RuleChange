@@ -1,6 +1,6 @@
 # RuleChange
 
-![RuleChange demo: loading a Federal Register rule, choosing an industry, and getting quote-verified results](docs/demo.gif)
+![RuleChange demo: clicking the stove efficiency example and scrolling through its quote-verified results](docs/demo.gif)
 
 **Live app: [rulechange.streamlit.app](https://rulechange.streamlit.app)**
 
