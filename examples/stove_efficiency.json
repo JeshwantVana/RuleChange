@@ -1,6 +1,6 @@
 {
   "label": "Stove efficiency rule",
-  "industry": "Energy",
+  "industry": "Manufacturing",
   "source_url": "https://www.federalregister.gov/d/2026-25249",
   "title": "Energy Conservation Program: Energy Conservation Standards for Consumer Conventional Cooking Products",
   "publication_date": "2026-12-14",
@@ -23,25 +23,31 @@
   "result": {
     "is_regulation": true,
     "applies_to_industry": "yes",
-    "industry_reason": "The rule affects manufacturers and makers of consumer conventional cooking products by removing and amending energy conservation standards.",
-    "document_type": "unclear",
+    "industry_reason": "The rule affects manufacturers of consumer conventional cooking products by removing specific energy conservation standards and altering compliance requirements.",
+    "document_type": "final",
     "summary": "The U.S. Department of Energy is removing standards for consumer conventional cooking products issued in a direct final rule published on February 14, 2024, in compliance with a decision of the United States Court of Appeals for the Fifth Circuit.",
     "affected": [
       {
-        "claim": "Manufacturers of consumer conventional cooking products must certify to DOE that their products comply with any applicable energy conservation standards.",
-        "quote": "Manufacturers of consumer conventional cooking products must certify to DOE that their products comply with any applicable energy conservation standards.",
-        "section": "D. Review Under the Paperwork Reduction Act of 1995",
+        "claim": "Consumer conventional cooking products are covered: DOE is removing the energy conservation standards it issued for them in February 2024.",
+        "quote": "removing standards for consumer conventional cooking products issued in a direct final rule published on February 14, 2024",
+        "section": "SUMMARY",
+        "verified": true
+      },
+      {
+        "claim": "Manufacturers of these products no longer face a future compliance requirement under those standards.",
+        "quote": "As this final rule relieves manufacturers of a future compliance requirement for energy conservation standards",
+        "section": "III. Final Action",
         "verified": true
       }
     ],
     "changes": [
       {
         "claim": "DOE is removing the definition for Portable indoor conventional cooking top.",
-        "quote": "Amend \u00a7 430.2 by removing the definition for \u201cPortable indoor conventional cooking top\u201d.",
+        "quote": "Amend \u00a7 430.2 by removing the definition for \"Portable indoor conventional cooking top\".",
         "section": "\u00a7 430.2 [Amended]",
-        "obligation_type": "No longer required",
+        "obligation_type": "Definition",
         "change_type": "Removed",
-        "old_value": "",
+        "old_value": "Portable indoor conventional cooking top",
         "new_value": "",
         "verified": true
       },
@@ -73,28 +79,20 @@
         "section": "DATES",
         "deadline_type": "Effective date",
         "old_value": "",
-        "new_value": "",
-        "verified": true
-      },
-      {
-        "claim": "The court judgment had legal effect as of October 2, 2026.",
-        "quote": "However, the court judgment had legal effect as of October 2, 2026, which legally necessitated the actions being taken in this document.",
-        "section": "DATES",
-        "deadline_type": "Other",
-        "old_value": "",
-        "new_value": "",
+        "new_value": "December 14, 2026",
         "verified": true
       }
     ],
     "penalties": [],
     "costs": [
       {
-        "claim": "The annual avoided incremental consumer costs are $2.86 million per year (2025$).",
+        "claim": "The annual avoided incremental consumer costs are $2.86 million per year.",
         "quote": "The annual avoided incremental consumer costs are $2.86 million per year (2025$).",
         "section": "B. Review Under Additional Executive Orders and Presidential Memoranda",
         "cost_type": "Savings",
         "verified": true
       }
     ]
-  }
+  },
+  "notes": "Document status from the Federal Register API (action: \"Final rule.\"). \"Who is affected\" quotes were chosen from the SUMMARY or final action text instead of procedural-review sections."
 }

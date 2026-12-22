@@ -2,6 +2,7 @@ import copy
 import hashlib
 import html
 import json
+import re
 from pathlib import Path
 
 import streamlit as st
@@ -81,6 +82,35 @@ CATEGORY_ICONS = {
 CHANGE_TONES = {"New": "green", "Changed": "amber", "Removed": "red", "Reinstated": "blue"}
 
 
+def section_label(section_name: str) -> str:
+    """Prefix a section with § unless it already starts with one (avoids "§ § 430.32")."""
+    name = section_name.strip()
+    return name if name.startswith("§") else f"§ {name}"
+
+
+STOPWORDS = {
+    "the", "a", "an", "and", "or", "of", "to", "in", "for", "on", "by", "with", "as", "is", "are",
+    "this", "that", "it", "its", "be", "rule", "from", "at", "such", "including",
+}
+
+
+def _content_words(text: str) -> set:
+    return {word for word in re.findall(r"[a-z0-9$]+", text.lower()) if word not in STOPWORDS}
+
+
+def what_this_means(summary: str, reason: str) -> str:
+    """One line for "What this means for you", or "" when it mostly repeats the summary."""
+    reason = (reason or "").strip()
+    if not reason:
+        return ""
+    first_sentence = re.split(r"(?<=[.!?])\s+", reason, maxsplit=1)[0]
+    words = _content_words(first_sentence)
+    if not words:
+        return ""
+    overlap = len(words & _content_words(summary or "")) / len(words)
+    return "" if overlap >= 0.6 else first_sentence
+
+
 def render_claim_list(title: str, items: list[dict], type_field: str = "", missing_message: str = "Not found in text.") -> None:
     icon = CATEGORY_ICONS.get(title, "•")
     count = f'<span class="rc-count">{len(items)}</span>' if items else ""
@@ -108,7 +138,7 @@ def render_claim_list(title: str, items: list[dict], type_field: str = "", missi
                     section_name = "SUMMARY"
                 elif "DATE" in claim_and_quote:
                     section_name = "DATES"
-            pills.append(pill(f"§ {section_name}", "neutral"))
+            pills.append(pill(section_label(section_name), "neutral"))
             if item.get("verified"):
                 pills.append(pill("✓ Quote verified", "green"))
             else:
@@ -194,14 +224,14 @@ def build_markdown(result: dict) -> str:
 
 EXAMPLES_DIR = Path(__file__).with_name("examples")
 EXAMPLES = [
-    ("stove_efficiency", "Stove efficiency rule (Energy)"),
+    ("stove_efficiency", "Stove efficiency rule (Manufacturing)"),
     ("small_business_lending", "Small business lending rule (Community lending)"),
 ]
 
 # Footer links. Fill these in; each one stays hidden until it has a value.
 GITHUB_URL = "https://github.com/JeshwantVana/RuleChange"
-LINKEDIN_URL = ""  # e.g. "https://www.linkedin.com/in/your-profile"
-CONTACT_EMAIL = ""  # e.g. "you@duke.edu"
+LINKEDIN_URL = "https://www.linkedin.com/in/YOUR-LINKEDIN"  # TODO: replace with your LinkedIn URL
+CONTACT_EMAIL = "YOUR-EMAIL@example.com"  # TODO: replace with your email
 
 
 @st.cache_resource
@@ -775,11 +805,11 @@ def render_page() -> None:
 
 
 def render_footer() -> None:
-    links = [f'<a href="{html.escape(GITHUB_URL)}" target="_blank">GitHub</a>']
-    if LINKEDIN_URL:
-        links.append(f'<a href="{html.escape(LINKEDIN_URL)}" target="_blank">LinkedIn</a>')
-    if CONTACT_EMAIL:
-        links.append(f'<a href="mailto:{html.escape(CONTACT_EMAIL)}">Email</a>')
+    links = [
+        f'<a href="{html.escape(GITHUB_URL)}" target="_blank">GitHub</a>',
+        f'<a href="{html.escape(LINKEDIN_URL)}" target="_blank">LinkedIn</a>',
+        f'<a href="mailto:{html.escape(CONTACT_EMAIL)}">Email</a>',
+    ]
     st.markdown(
         '<div class="rc-footer"><span>Built by Jesh Vana, Duke University</span>'
         f'<span class="rc-footer-links">{" · ".join(links)}</span></div>',
@@ -812,9 +842,9 @@ def render_results(result: dict, industry: str, source_label: str, missing_messa
 
     st.markdown("#### Summary")
     st.write(escape_dollars(summary))
-    if reason:
-        st.markdown("#### Why")
-        st.write(escape_dollars(reason))
+    meaning = what_this_means(summary, reason)
+    if meaning:
+        st.markdown(f"**What this means for you:** {escape_dollars(meaning)}")
 
     categories = [
         ("Who is affected", "affected", ""),

@@ -17,19 +17,19 @@
     "is_regulation": true,
     "applies_to_industry": "yes",
     "industry_reason": "The rule regulates financial institutions engaged in small business lending, including community lending institutions such as banks, credit unions, and CDFIs.",
-    "document_type": "unclear",
+    "document_type": "final",
     "summary": "The Consumer Financial Protection Bureau is revising provisions of Regulation B implementing section 1071 of the Dodd-Frank Act to narrow the scope of small business lending data collection, increase loan origination thresholds, adjust the small business definition, exclude certain credit transactions and lenders, remove specific data points, and set a new compliance date.",
     "affected": [
       {
-        "claim": "Financial institutions including banks, credit unions, community development financial institutions, and online lenders are affected by the rule.",
-        "quote": "These commenters included lenders such as banks and credit unions, community development financial institutions (CDFIs), Farm Credit System (FCS) lenders, online lenders, and others",
-        "section": "I. Background",
+        "claim": "Lenders that make small business loans: the rule changes which financial institutions and credit transactions are covered.",
+        "quote": "The Bureau is amending coverage of certain credit transactions and financial institutions",
+        "section": "SUMMARY",
         "verified": true
       },
       {
-        "claim": "Small businesses with gross annual revenue of $1 million or less are covered under the revised small business definition.",
-        "quote": "Specifically, the revised definition of a small business in Sec. 1002.106(b), which sets the gross annual revenue threshold at $1 million rather than $5 million",
-        "section": "Section 1002.108--Firewall",
+        "claim": "Small business applicants: the rule changes which businesses count as a small business.",
+        "quote": "the small business definition",
+        "section": "SUMMARY",
         "verified": true
       }
     ],
@@ -185,5 +185,6 @@
         "verified": true
       }
     ]
-  }
+  },
+  "notes": "Document status from the Federal Register API (action: \"Final rule.\"). \"Who is affected\" quotes were chosen from the SUMMARY or final action text instead of procedural-review sections."
 }
