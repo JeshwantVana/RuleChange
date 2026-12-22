@@ -68,10 +68,11 @@ def pill(text: str, tone: str = "neutral") -> str:
     return f'<span class="rc-pill rc-{tone}">{html_text(str(text))}</span>'
 
 
-def section_heading(number: str, title: str, subtitle: str = "") -> None:
+def section_heading(number: str, title: str, subtitle: str = "", anchor: str = "") -> None:
+    id_attr = f' id="{anchor}"' if anchor else ""
     sub = f'<p class="rc-step-sub">{html.escape(subtitle)}</p>' if subtitle else ""
     st.markdown(
-        f'<div class="rc-step"><span class="rc-step-num">{number}</span>'
+        f'<div class="rc-step"{id_attr}><span class="rc-step-num">{number}</span>'
         f'<div><h3 class="rc-step-title">{html.escape(title)}</h3>{sub}</div></div>',
         unsafe_allow_html=True,
     )
@@ -521,6 +522,22 @@ h1, h2, h3 { color: var(--rc-ink); letter-spacing: -0.01em; }
 .rc-new { padding: 4px 10px; border-radius: 8px; background: #e3f6ec; color: #136b47; font-weight: 600; }
 .rc-arrow { color: var(--rc-muted); }
 
+[data-testid="stMain"] { scroll-behavior: smooth; }
+#rc-source { scroll-margin-top: 80px; }
+.rc-jump-row { display: flex; justify-content: center; margin: 18px 0 4px; }
+.rc-jump {
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2bb07f 0%, #178a63 100%);
+    color: #ffffff !important;
+    font-weight: 600;
+    text-decoration: none !important;
+    box-shadow: 0 12px 24px -12px rgba(26, 138, 100, 0.6);
+    transition: transform 120ms ease;
+}
+.rc-jump:hover { transform: translateY(-1px); }
+
 .rc-footer {
     display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
     margin-top: 48px;
@@ -602,7 +619,7 @@ def main() -> None:
 
 
 def render_page() -> None:
-    st.set_page_config(page_title="RuleChange", page_icon="⚖️", layout="wide")
+    st.set_page_config(page_title="RuleChange: what a regulation means for your business", page_icon="⚖️", layout="wide")
     st.markdown(APP_CSS, unsafe_allow_html=True)
     st.markdown(HERO_HTML, unsafe_allow_html=True)
 
@@ -627,6 +644,10 @@ def render_page() -> None:
             "Not found in the selected sections",
             heading="Sample result",
         )
+        st.markdown(
+            '<div class="rc-jump-row"><a class="rc-jump" href="#rc-source" target="_self">Analyze your own rule ↓</a></div>',
+            unsafe_allow_html=True,
+        )
         st.divider()
 
     if "rule_text" not in st.session_state:
@@ -637,7 +658,7 @@ def render_page() -> None:
         st.session_state.source_label = "pasted text"
 
     with st.container(border=True, key="rc_source"):
-        section_heading("01", "Source", "Load a rule from the Federal Register, or paste the text yourself.")
+        section_heading("01", "Source", "Load a rule from the Federal Register, or paste the text yourself.", anchor="rc-source")
         federal_link = st.text_input("Federal Register link", placeholder="https://www.federalregister.gov/documents/...")
         load_col, clear_col, _ = st.columns([1, 1, 3])
         load_clicked = load_col.button("Load rule", icon=":material/link:", use_container_width=True)
@@ -823,7 +844,7 @@ def render_footer() -> None:
         f'<a href="mailto:{html.escape(CONTACT_EMAIL)}">Email</a>',
     ]
     st.markdown(
-        '<div class="rc-footer"><span>Built by Jesh Vana, Duke University</span>'
+        '<div class="rc-footer"><span>Built by Jeshwant (Jesh) Vana, Duke University</span>'
         f'<span class="rc-footer-links">{" · ".join(links)}</span></div>',
         unsafe_allow_html=True,
     )

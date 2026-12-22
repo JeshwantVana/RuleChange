@@ -10,7 +10,7 @@ Research tool, not legal advice.
 
 ## About the builder
 
-Built by Jesh Vana, Duke University (Economics and Public Policy). In high school I lobbied Tennessee legislators for education funding and wanted a faster way to read the rules that come out of policy fights.
+Built by Jeshwant (Jesh) Vana, Duke University (Economics and Public Policy). In high school I lobbied Tennessee legislators for education funding and wanted a faster way to read the rules that come out of policy fights.
 
 [LinkedIn](https://www.linkedin.com/in/jeshwantvana/) · [Email](mailto:jkv15@duke.edu)
 
