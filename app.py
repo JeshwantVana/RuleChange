@@ -57,9 +57,15 @@ INDUSTRIES = [
 ]
 
 
+def html_text(text) -> str:
+    """Escape text for our HTML snippets. "$" becomes an entity so Streamlit
+    doesn't treat it as math and no backslash shows up on screen."""
+    return html.escape(str(text)).replace("$", "&#36;")
+
+
 def pill(text: str, tone: str = "neutral") -> str:
     """Small colored label. Text is HTML-escaped; dollars escaped for Streamlit markdown."""
-    return f'<span class="rc-pill rc-{tone}">{escape_dollars(html.escape(str(text)))}</span>'
+    return f'<span class="rc-pill rc-{tone}">{html_text(str(text))}</span>'
 
 
 def section_heading(number: str, title: str, subtitle: str = "") -> None:
@@ -117,7 +123,7 @@ def render_claim_list(title: str, items: list[dict], type_field: str = "", missi
     st.markdown(f'<h3 class="rc-cat">{icon} {html.escape(title)} {count}</h3>', unsafe_allow_html=True)
 
     if not items:
-        st.markdown(f'<div class="rc-empty">{escape_dollars(html.escape(missing_message))}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="rc-empty">{html_text(missing_message)}</div>', unsafe_allow_html=True)
         return
 
     slug = "".join(ch for ch in title.lower() if ch.isalnum())
@@ -149,9 +155,9 @@ def render_claim_list(title: str, items: list[dict], type_field: str = "", missi
 
             if item.get("old_value") and item.get("old_value") != "Not stated" and item.get("new_value") and item.get("new_value") != "Not stated":
                 st.markdown(
-                    f'<div class="rc-diff"><span class="rc-old">Old: {escape_dollars(html.escape(item["old_value"]))}</span>'
+                    f'<div class="rc-diff"><span class="rc-old">Old: {html_text(item["old_value"])}</span>'
                     f'<span class="rc-arrow">→</span>'
-                    f'<span class="rc-new">New: {escape_dollars(html.escape(item["new_value"]))}</span></div>',
+                    f'<span class="rc-new">New: {html_text(item["new_value"])}</span></div>',
                     unsafe_allow_html=True,
                 )
             if item["quote"]:
@@ -230,8 +236,8 @@ EXAMPLES = [
 
 # Footer links. Fill these in; each one stays hidden until it has a value.
 GITHUB_URL = "https://github.com/JeshwantVana/RuleChange"
-LINKEDIN_URL = "https://www.linkedin.com/in/YOUR-LINKEDIN"  # TODO: replace with your LinkedIn URL
-CONTACT_EMAIL = "YOUR-EMAIL@example.com"  # TODO: replace with your email
+LINKEDIN_URL = "https://www.linkedin.com/in/jeshwantvana/"
+CONTACT_EMAIL = "jkv15@duke.edu"
 
 
 @st.cache_resource
@@ -426,7 +432,7 @@ h1, h2, h3 { color: var(--rc-ink); letter-spacing: -0.01em; }
     font-family: 'Fraunces', Georgia, serif;
     font-size: 34px;
 }
-.rc-meta { color: var(--rc-muted); font-size: 13px; }
+.rc-meta { color: var(--rc-muted); font-size: 13px; overflow-wrap: anywhere; }
 .rc-verdict {
     padding: 22px 24px;
     border-radius: 16px;
@@ -441,7 +447,7 @@ h1, h2, h3 { color: var(--rc-ink); letter-spacing: -0.01em; }
 .rc-verdict-label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rc-muted); }
 .rc-verdict-value { margin: 4px 0 8px; font-family: 'Fraunces', Georgia, serif; font-size: 26px; font-weight: 700; color: var(--rc-ink); }
 
-.rc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; margin: 6px 0 18px; }
+.rc-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 6px 0 18px; }
 .rc-stat {
     padding: 14px 16px;
     border-radius: 14px;
@@ -449,7 +455,7 @@ h1, h2, h3 { color: var(--rc-ink); letter-spacing: -0.01em; }
     border: 1px solid var(--rc-line);
 }
 .rc-stat-num { font-size: 26px; font-weight: 700; color: var(--rc-green-dark); line-height: 1.1; }
-.rc-stat-label { font-size: 12px; color: var(--rc-muted); font-weight: 500; }
+.rc-stat-label { font-size: 12px; color: var(--rc-muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .rc-cat {
     display: flex; align-items: center; gap: 10px;
@@ -493,8 +499,9 @@ h1, h2, h3 { color: var(--rc-ink); letter-spacing: -0.01em; }
     font-family: 'Fraunces', Georgia, serif;
     font-style: italic;
 }
+[class*="st-key-rc_card_"] blockquote p { margin: 0; }
 
-.rc-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.rc-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
 .rc-pill {
     display: inline-block;
     padding: 3px 10px;
@@ -530,8 +537,12 @@ h1, h2, h3 { color: var(--rc-ink); letter-spacing: -0.01em; }
     to { opacity: 1; transform: translateY(0); }
 }
 
+@media (max-width: 900px) {
+    .rc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 640px) {
     .rc-hero { padding: 28px 22px; border-radius: 16px; }
+    .rc-results-head h2 { font-size: 28px; }
 }
 </style>
 """
@@ -599,8 +610,8 @@ def render_page() -> None:
     with st.container(border=True, key="rc_examples"):
         st.markdown('<h3 class="rc-step-title">Try an example</h3>', unsafe_allow_html=True)
         st.caption("Saved results from real Federal Register rules. No AI call, and nothing counts toward the daily limit.")
-        for column, (slug, label) in zip(st.columns(len(EXAMPLES)), EXAMPLES):
-            if column.button(label, key=f"example_{slug}", icon=":material/description:", use_container_width=True):
+        for slug, label in EXAMPLES:
+            if st.button(label, key=f"example_{slug}", icon=":material/description:", use_container_width=True):
                 example_clicked = slug
 
     if example_clicked:
@@ -821,7 +832,7 @@ def render_footer() -> None:
 def render_results(result: dict, industry: str, source_label: str, missing_message: str, heading: str = "Results") -> None:
     st.markdown(
         f'<div class="rc-results-head"><h2>{html.escape(heading)}</h2>'
-        f'<div class="rc-meta">Industry: <b>{html.escape(industry)}</b> · Source: {escape_dollars(html.escape(source_label))}</div></div>',
+        f'<div class="rc-meta">Industry: <b>{html.escape(industry)}</b> · Source: {html_text(source_label)}</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -856,14 +867,15 @@ def render_results(result: dict, industry: str, source_label: str, missing_messa
     ]
     all_items = [item for _, key, _ in categories for item in result[key]]
     verified = sum(1 for item in all_items if item.get("verified"))
+    short_labels = {"affected": "Affected", "changes": "Changes", "deadlines": "Deadlines", "penalties": "Penalties", "costs": "Costs"}
     stats = "".join(
         f'<div class="rc-stat"><div class="rc-stat-num">{len(result[key])}</div>'
-        f'<div class="rc-stat-label">{CATEGORY_ICONS[title]} {html.escape(title)}</div></div>'
+        f'<div class="rc-stat-label">{CATEGORY_ICONS[title]} {short_labels[key]}</div></div>'
         for title, key, _ in categories
     )
     stats += (
         f'<div class="rc-stat"><div class="rc-stat-num">{verified}/{len(all_items)}</div>'
-        f'<div class="rc-stat-label">✓ Quotes verified</div></div>'
+        f'<div class="rc-stat-label">✓ Verified</div></div>'
     )
     st.markdown(f'<div class="rc-stats">{stats}</div>', unsafe_allow_html=True)
 

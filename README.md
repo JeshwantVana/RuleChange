@@ -12,7 +12,7 @@ Research tool, not legal advice.
 
 Built by Jesh Vana, Duke University (Economics and Public Policy). In high school I lobbied Tennessee legislators for education funding and wanted a faster way to read the rules that come out of policy fights.
 
-[LinkedIn](https://www.linkedin.com/in/YOUR-LINKEDIN) · [Email](mailto:YOUR-EMAIL@example.com) <!-- TODO: replace both placeholders -->
+[LinkedIn](https://www.linkedin.com/in/jeshwantvana/) · [Email](mailto:jkv15@duke.edu)
 
 <!-- TODO: add a screenshot. Save it as docs/screenshot.png and remove this comment. -->
 ![RuleChange screenshot](docs/screenshot.png)
