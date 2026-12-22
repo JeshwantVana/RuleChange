@@ -192,7 +192,16 @@ def build_markdown(result: dict) -> str:
     return "\n".join(lines)
 
 
-SAMPLE_PATH = Path(__file__).with_name("sample_result.json")
+EXAMPLES_DIR = Path(__file__).with_name("examples")
+EXAMPLES = [
+    ("stove_efficiency", "Stove efficiency rule (Energy)"),
+    ("small_business_lending", "Small business lending rule (Community lending)"),
+]
+
+# Footer links. Fill these in; each one stays hidden until it has a value.
+GITHUB_URL = "https://github.com/JeshwantVana/RuleChange"
+LINKEDIN_URL = ""  # e.g. "https://www.linkedin.com/in/your-profile"
+CONTACT_EMAIL = ""  # e.g. "you@duke.edu"
 
 
 @st.cache_resource
@@ -202,8 +211,8 @@ def get_limiter() -> DailyLimiter:
 
 
 @st.cache_data
-def load_sample() -> dict:
-    return json.loads(SAMPLE_PATH.read_text())
+def load_example(slug: str) -> dict:
+    return json.loads((EXAMPLES_DIR / f"{slug}.json").read_text())
 
 
 def analysis_cache_key(text: str, industry: str) -> str:
@@ -322,7 +331,7 @@ h1, h2, h3 { color: var(--rc-ink); letter-spacing: -0.01em; }
 }
 
 /* ---------- Step cards ---------- */
-.st-key-rc_source, .st-key-rc_analysis {
+.st-key-rc_source, .st-key-rc_analysis, .st-key-rc_examples {
     background: #ffffff;
     border-radius: 16px !important;
     border-color: var(--rc-line) !important;
@@ -346,7 +355,7 @@ h1, h2, h3 { color: var(--rc-ink); letter-spacing: -0.01em; }
 
 /* ---------- Inputs ---------- */
 [data-testid="stTextArea"] textarea {
-    min-height: 300px;
+    min-height: 140px;
     border-radius: 12px;
     line-height: 1.6;
     font-size: 15px;
@@ -474,6 +483,17 @@ h1, h2, h3 { color: var(--rc-ink); letter-spacing: -0.01em; }
 .rc-new { padding: 4px 10px; border-radius: 8px; background: #e3f6ec; color: #136b47; font-weight: 600; }
 .rc-arrow { color: var(--rc-muted); }
 
+.rc-footer {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    margin-top: 48px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rc-line);
+    color: var(--rc-muted);
+    font-size: 13px;
+}
+.rc-footer a { color: var(--rc-green); font-weight: 600; text-decoration: none; }
+.rc-footer a:hover { text-decoration: underline; }
+
 @keyframes rc-rise {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
@@ -485,6 +505,25 @@ h1, h2, h3 { color: var(--rc-ink); letter-spacing: -0.01em; }
 </style>
 """
 
+HOW_IT_WORKS = """
+**How it works**
+
+1. Load a rule from the Federal Register, or paste its text. The app keeps the key sections (summary, dates, final action, costs) and, if you choose, the regulatory text.
+2. Gemini reads only that text and returns claims about who is affected, what changes, deadlines, penalties, and costs, each with an exact quote.
+3. Code, not the AI, checks that every quote appears word for word in the text. Any quote it can't find is marked **Quote not verified**.
+
+**Tested on real rules**
+
+- Tested on 5 unseen Federal Register rules: all 11 effective and compliance dates were correct.
+- Quotes are checked by code on every result.
+
+**Known limits**
+
+- It can mislabel the document type (for example, final vs. proposed).
+- It explains only the document you give it. It does not check whether a newer version of the rule exists.
+- Research tool, not legal advice.
+"""
+
 HERO_HTML = """
 <div class="rc-hero">
     <span class="rc-eyebrow">Regulation analyzer</span>
@@ -493,7 +532,7 @@ HERO_HTML = """
     <div class="rc-features">
         <span class="rc-feature">🔗 Federal Register import</span>
         <span class="rc-feature">✓ Quote-verified claims</span>
-        <span class="rc-feature">🏭 Industry fit check</span>
+        <span class="rc-feature">◎ Industry fit check</span>
         <span class="rc-feature">⬇ Markdown export</span>
     </div>
     <div class="rc-disclaimer">Research tool, not legal advice.</div>
@@ -516,9 +555,37 @@ DOCUMENT_STATUS = {
 
 
 def main() -> None:
+    render_page()
+    render_footer()
+
+
+def render_page() -> None:
     st.set_page_config(page_title="RuleChange", page_icon="⚖️", layout="wide")
     st.markdown(APP_CSS, unsafe_allow_html=True)
     st.markdown(HERO_HTML, unsafe_allow_html=True)
+
+    example_clicked = None
+    with st.container(border=True, key="rc_examples"):
+        st.markdown('<h3 class="rc-step-title">Try an example</h3>', unsafe_allow_html=True)
+        st.caption("Saved results from real Federal Register rules. No AI call, and nothing counts toward the daily limit.")
+        for column, (slug, label) in zip(st.columns(len(EXAMPLES)), EXAMPLES):
+            if column.button(label, key=f"example_{slug}", icon=":material/description:", use_container_width=True):
+                example_clicked = slug
+
+    if example_clicked:
+        example = load_example(example_clicked)
+        st.info(
+            f"Sample result: a saved analysis of \"{escape_dollars(example['title'])}\" "
+            f"({example['publication_date']}). Gemini was not called."
+        )
+        render_results(
+            copy.deepcopy(example["result"]),
+            example["industry"],
+            example["source_url"],
+            "Not found in the selected sections",
+            heading="Sample result",
+        )
+        st.divider()
 
     if "rule_text" not in st.session_state:
         st.session_state.rule_text = ""
@@ -575,7 +642,7 @@ def main() -> None:
         regulation_text = st.text_area(
             "Paste regulation text",
             key="rule_text",
-            height=280,
+            height=140,
             placeholder="Paste the regulation here...",
             on_change=mark_pasted_text,
         )
@@ -611,6 +678,9 @@ def main() -> None:
         else:
             st.session_state.selected_rule_text = regulation_text
 
+    with st.expander("How it works / Tested on real rules", expanded=False):
+        st.markdown(HOW_IT_WORKS)
+
     with st.container(border=True, key="rc_analysis"):
         section_heading("02", "Analysis", "Pick your industry and get a source-linked breakdown.")
         if "selected_industry" not in st.session_state:
@@ -624,27 +694,10 @@ def main() -> None:
             if old_text != current_analysis_text or old_industry != industry:
                 st.warning("Out of date: the rule text or industry changed since this result was generated.")
 
-        analyze_col, sample_col = st.columns([3, 1])
-        analyze_clicked = analyze_col.button("Analyze rule", type="primary", icon=":material/bolt:", use_container_width=True)
-        sample_clicked = sample_col.button("Try a sample", icon=":material/science:", use_container_width=True)
+        analyze_clicked = st.button("Analyze rule", type="primary", icon=":material/bolt:", use_container_width=True)
 
         limiter = get_limiter()
         st.caption(f"{limiter.remaining()} of {limiter.limit} free analyses left today (resets at midnight Pacific).")
-
-    if sample_clicked:
-        sample = load_sample()
-        st.info(
-            "Sample result: a saved example for a short restaurant rule, so Gemini was not called. "
-            f'Rule text: "{escape_dollars(sample["text"])}"'
-        )
-        render_results(
-            verify_claim_quotes(sample["text"], copy.deepcopy(sample["result"])),
-            sample["industry"],
-            "saved sample",
-            "Not found in text",
-            heading="Sample result",
-        )
-        return
 
     if not analyze_clicked:
         return
@@ -719,6 +772,19 @@ def main() -> None:
 
     missing_message = "Not found in the selected sections" if main_sections else "Not found in text"
     render_results(result, industry, st.session_state.get("source_label", "pasted text"), missing_message)
+
+
+def render_footer() -> None:
+    links = [f'<a href="{html.escape(GITHUB_URL)}" target="_blank">GitHub</a>']
+    if LINKEDIN_URL:
+        links.append(f'<a href="{html.escape(LINKEDIN_URL)}" target="_blank">LinkedIn</a>')
+    if CONTACT_EMAIL:
+        links.append(f'<a href="mailto:{html.escape(CONTACT_EMAIL)}">Email</a>')
+    st.markdown(
+        '<div class="rc-footer"><span>Built by Jesh Vana, Duke University</span>'
+        f'<span class="rc-footer-links">{" · ".join(links)}</span></div>',
+        unsafe_allow_html=True,
+    )
 
 
 def render_results(result: dict, industry: str, source_label: str, missing_message: str, heading: str = "Results") -> None:

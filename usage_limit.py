@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 PACIFIC = ZoneInfo("America/Los_Angeles")
 DAILY_LIMIT = 15
-LIMIT_MESSAGE = "Daily limit reached. Try the sample, or come back tomorrow."
+LIMIT_MESSAGE = "Daily limit reached. Try an example, or come back tomorrow."
 
 
 def pacific_today(now: Optional[datetime] = None) -> date:

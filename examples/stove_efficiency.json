@@ -1,0 +1,100 @@
+{
+  "label": "Stove efficiency rule",
+  "industry": "Energy",
+  "source_url": "https://www.federalregister.gov/d/2026-25249",
+  "title": "Energy Conservation Program: Energy Conservation Standards for Consumer Conventional Cooking Products",
+  "publication_date": "2026-12-14",
+  "sections_mode": "Key sections + regulatory text",
+  "sections_included": [
+    "SUMMARY",
+    "DATES",
+    "II. Amendments to the Code of Federal Regulations Implementing the Court Decision",
+    "III. Final Action",
+    "IV. Procedural Issues and Regulatory Review",
+    "I. Review Under the Treasury and General Government Appropriations Act, 1999",
+    "V. Approval of the Office of the Secretary",
+    "II. Amendments to the Code of Federal Regulations Implementing the Court Decision",
+    "III. Final Action",
+    "IV. Procedural Issues and Regulatory Review",
+    "I. Review Under the Treasury and General Government Appropriations Act, 1999",
+    "V. Approval of the Office of the Secretary"
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "result": {
+    "is_regulation": true,
+    "applies_to_industry": "yes",
+    "industry_reason": "The rule affects manufacturers and makers of consumer conventional cooking products by removing and amending energy conservation standards.",
+    "document_type": "unclear",
+    "summary": "The U.S. Department of Energy is removing standards for consumer conventional cooking products issued in a direct final rule published on February 14, 2024, in compliance with a decision of the United States Court of Appeals for the Fifth Circuit.",
+    "affected": [
+      {
+        "claim": "Manufacturers of consumer conventional cooking products must certify to DOE that their products comply with any applicable energy conservation standards.",
+        "quote": "Manufacturers of consumer conventional cooking products must certify to DOE that their products comply with any applicable energy conservation standards.",
+        "section": "D. Review Under the Paperwork Reduction Act of 1995",
+        "verified": true
+      }
+    ],
+    "changes": [
+      {
+        "claim": "DOE is removing the definition for Portable indoor conventional cooking top.",
+        "quote": "Amend \u00a7 430.2 by removing the definition for \u201cPortable indoor conventional cooking top\u201d.",
+        "section": "\u00a7 430.2 [Amended]",
+        "obligation_type": "No longer required",
+        "change_type": "Removed",
+        "old_value": "",
+        "new_value": "",
+        "verified": true
+      },
+      {
+        "claim": "Gas cooking products with an electrical supply cord manufactured on or after January 1, 1990, shall not be equipped with a constant burning pilot light.",
+        "quote": "Gas cooking products with an electrical supply cord manufactured on or after January 1, 1990, shall not be equipped with a constant burning pilot light.",
+        "section": "\u00a7 430.32",
+        "obligation_type": "Prohibited",
+        "change_type": "Reinstated",
+        "old_value": "",
+        "new_value": "",
+        "verified": true
+      },
+      {
+        "claim": "Gas cooking products without an electrical supply cord manufactured on or after April 9, 2012, shall not be equipped with a constant burning pilot light.",
+        "quote": "Gas cooking products without an electrical supply cord manufactured on or after April 9, 2012, shall not be equipped with a constant burning pilot light.",
+        "section": "\u00a7 430.32",
+        "obligation_type": "Prohibited",
+        "change_type": "Reinstated",
+        "old_value": "",
+        "new_value": "",
+        "verified": true
+      }
+    ],
+    "deadlines": [
+      {
+        "claim": "The effective date of this final rule is December 14, 2026.",
+        "quote": "The effective date of this final rule is December 14, 2026.",
+        "section": "DATES",
+        "deadline_type": "Effective date",
+        "old_value": "",
+        "new_value": "",
+        "verified": true
+      },
+      {
+        "claim": "The court judgment had legal effect as of October 2, 2026.",
+        "quote": "However, the court judgment had legal effect as of October 2, 2026, which legally necessitated the actions being taken in this document.",
+        "section": "DATES",
+        "deadline_type": "Other",
+        "old_value": "",
+        "new_value": "",
+        "verified": true
+      }
+    ],
+    "penalties": [],
+    "costs": [
+      {
+        "claim": "The annual avoided incremental consumer costs are $2.86 million per year (2025$).",
+        "quote": "The annual avoided incremental consumer costs are $2.86 million per year (2025$).",
+        "section": "B. Review Under Additional Executive Orders and Presidential Memoranda",
+        "cost_type": "Savings",
+        "verified": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,189 @@
+{
+  "label": "Small business lending rule",
+  "industry": "Community lending",
+  "source_url": "https://www.federalregister.gov/d/2026-08494",
+  "title": "Small Business Lending Under the Equal Credit Opportunity Act (Regulation B)",
+  "publication_date": "2026-05-01",
+  "sections_mode": "Key sections + regulatory text",
+  "sections_included": [
+    "SUMMARY",
+    "DATES",
+    "I. Background",
+    "I. Other Comments Received",
+    "VII. Regulatory Flexibility Act Analysis"
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "result": {
+    "is_regulation": true,
+    "applies_to_industry": "yes",
+    "industry_reason": "The rule regulates financial institutions engaged in small business lending, including community lending institutions such as banks, credit unions, and CDFIs.",
+    "document_type": "unclear",
+    "summary": "The Consumer Financial Protection Bureau is revising provisions of Regulation B implementing section 1071 of the Dodd-Frank Act to narrow the scope of small business lending data collection, increase loan origination thresholds, adjust the small business definition, exclude certain credit transactions and lenders, remove specific data points, and set a new compliance date.",
+    "affected": [
+      {
+        "claim": "Financial institutions including banks, credit unions, community development financial institutions, and online lenders are affected by the rule.",
+        "quote": "These commenters included lenders such as banks and credit unions, community development financial institutions (CDFIs), Farm Credit System (FCS) lenders, online lenders, and others",
+        "section": "I. Background",
+        "verified": true
+      },
+      {
+        "claim": "Small businesses with gross annual revenue of $1 million or less are covered under the revised small business definition.",
+        "quote": "Specifically, the revised definition of a small business in Sec. 1002.106(b), which sets the gross annual revenue threshold at $1 million rather than $5 million",
+        "section": "Section 1002.108--Firewall",
+        "verified": true
+      }
+    ],
+    "changes": [
+      {
+        "claim": "Financial institutions must originate at least 1,000 covered credit transactions in each of two consecutive years to be covered, changed from 100 transactions.",
+        "quote": "Under the 2023 final rule, financial institutions would be required to report data on small business credit applications if they originated at least 100 covered transactions in each of the previous two calendar years. The Bureau is raising this threshold to 1,000 covered transactions in each of the previous two calendar years.",
+        "section": "VII. Regulatory Flexibility Analysis",
+        "obligation_type": "Definition",
+        "change_type": "Changed",
+        "old_value": "100 covered credit transactions",
+        "new_value": "1,000 covered credit transactions",
+        "verified": true
+      },
+      {
+        "claim": "The definition of a small business is changed from $5 million in gross annual revenue to $1 million in gross annual revenue.",
+        "quote": "The Bureau is also amending the definition of \"small business\" to $1 million in gross annual revenue.",
+        "section": "VII. Regulatory Flexibility Analysis",
+        "obligation_type": "Definition",
+        "change_type": "Changed",
+        "old_value": "$5 million in gross annual revenue",
+        "new_value": "$1 million in gross annual revenue",
+        "verified": true
+      },
+      {
+        "claim": "Merchant cash advances, agricultural credit, and small dollar loans are excluded from covered credit transactions.",
+        "quote": "In this final rule, the following transactions are no longer covered by the rule: MCAs, agricultural credit, and small dollar loans.",
+        "section": "VII. Regulatory Flexibility Analysis",
+        "obligation_type": "No longer covered",
+        "change_type": "Removed",
+        "old_value": "",
+        "new_value": "",
+        "verified": true
+      },
+      {
+        "claim": "Farm Credit System lenders are excluded from coverage.",
+        "quote": "The Bureau is also excluding FCS lenders from coverage",
+        "section": "VII. Regulatory Flexibility Analysis",
+        "obligation_type": "No longer covered",
+        "change_type": "Removed",
+        "old_value": "",
+        "new_value": "",
+        "verified": true
+      },
+      {
+        "claim": "Certain data points including application method, application recipient, denial reasons, pricing information, number of workers, and LGBTQI+-owned business status are removed from reporting requirements.",
+        "quote": "Lastly, the Bureau is removing certain data points from the required collection, including application method, application recipient, denial reasons, pricing information, the number of workers, and the LGBTQI+ ownership status of the small business.",
+        "section": "VII. Regulatory Flexibility Analysis",
+        "obligation_type": "No longer required",
+        "change_type": "Removed",
+        "old_value": "",
+        "new_value": "",
+        "verified": true
+      },
+      {
+        "claim": "Underwriters and other employees involved in making credit determinations are prohibited from accessing demographic information collected under section 1071, subject to a feasibility exception.",
+        "quote": "This provision generally prohibits underwriters and other employees involved in making a determination concerning a covered credit application from accessing an applicant's demographic information collected under section 1071.",
+        "section": "Section 1002.108--Firewall",
+        "obligation_type": "Prohibited",
+        "change_type": "Requirement",
+        "old_value": "",
+        "new_value": "",
+        "verified": true
+      }
+    ],
+    "deadlines": [
+      {
+        "claim": "The final rule is effective on June 30, 2026.",
+        "quote": "This final rule is effective on June 30, 2026.",
+        "section": "DATES",
+        "deadline_type": "Effective date",
+        "old_value": "",
+        "new_value": "",
+        "verified": true
+      },
+      {
+        "claim": "The compliance date for the rule is January 1, 2028.",
+        "quote": "The compliance date for the rule is January 1, 2028.",
+        "section": "DATES",
+        "deadline_type": "Compliance date",
+        "old_value": "",
+        "new_value": "",
+        "verified": true
+      },
+      {
+        "claim": "The first full year of data will be collected in 2028 and submitted to the Bureau by June 1, 2029.",
+        "quote": "Under the compliance date finalized in this rule, the first full year of data will be collected in 2028 and submitted to the Bureau by June 1, 2029.",
+        "section": "Public Disclosure of Data",
+        "deadline_type": "Filing deadline",
+        "old_value": "",
+        "new_value": "",
+        "verified": true
+      },
+      {
+        "claim": "The comment period for the 2025 proposed rule closed on December 15, 2025.",
+        "quote": "The comment period for the 2025 proposed rule closed on December 15, 2025.",
+        "section": "I. Background",
+        "deadline_type": "Comment deadline",
+        "old_value": "",
+        "new_value": "",
+        "verified": true
+      }
+    ],
+    "penalties": [],
+    "costs": [
+      {
+        "claim": "Small financial institutions that were covered under the 2023 final rule and remain covered may experience an adjustment cost.",
+        "quote": "First, the Bureau believes that small financial institutions that were covered under the 2023 final rule and remain covered under this final rule may experience an adjustment cost.",
+        "section": "VII. Regulatory Flexibility Analysis",
+        "cost_type": "Cost",
+        "verified": true
+      },
+      {
+        "claim": "Covered small depository institutions will spend about $21,000 each in one-time adjustment costs, annualized to about $3,000 per year.",
+        "quote": "The Bureau estimates that covered small depository institutions will spend about $21,000 each in one-time adjustment costs, annualized to about $3,000 per year",
+        "section": "VII. Regulatory Flexibility Analysis",
+        "cost_type": "Cost",
+        "verified": true
+      },
+      {
+        "claim": "Covered small nondepository institutions will spend about $114,000 in one-time adjustment costs, annualized to about $4,000 per year.",
+        "quote": "and that the covered small nondepository institutions will spend about $114,000 in one-time adjustment costs, annualized to about $4,000 per year.",
+        "section": "VII. Regulatory Flexibility Analysis",
+        "cost_type": "Cost",
+        "verified": true
+      },
+      {
+        "claim": "Small financial institutions that were covered under the 2023 final rule but will not be covered under this final rule will save on one-time costs of setting up to comply.",
+        "quote": "Small financial institutions that were covered under the 2023 final rule but will not be covered under this final rule will save on one-time costs of setting up to comply with this final rule as well as on the ongoing costs that they will otherwise have incurred to collect and report the data every year.",
+        "section": "VII. Regulatory Flexibility Analysis",
+        "cost_type": "Savings",
+        "verified": true
+      },
+      {
+        "claim": "Depository institutions with the lowest level of compliance complexity will save about $50,475 in non-hiring one-time costs by no longer being covered.",
+        "quote": "The Bureau estimates that depository institutions with the lowest level of complexity in compliance operations (i.e., Type A DIs) will save about $50,475 in non-hiring one-time costs by no longer being covered by this final rule.",
+        "section": "VII. Regulatory Flexibility Analysis",
+        "cost_type": "Savings",
+        "verified": true
+      },
+      {
+        "claim": "Depository institutions with a middle level of compliance complexity will save about $38,775 in non-hiring one-time costs by no longer being covered.",
+        "quote": "The Bureau estimates that depository institutions with a middle level of complexity in compliance operations (i.e., Type B DIs) will save about $38,775 in non-hiring one-time costs by no longer being covered under this final rule.",
+        "section": "VII. Regulatory Flexibility Analysis",
+        "cost_type": "Savings",
+        "verified": true
+      },
+      {
+        "claim": "Nondepository institutions that will no longer be covered will save about $85,500 in non-hiring one-time costs.",
+        "quote": "The Bureau estimates that nondepository institutions that will no longer be covered by this final rule will save about $85,500 in non-hiring one-time costs.",
+        "section": "VII. Regulatory Flexibility Analysis",
+        "cost_type": "Savings",
+        "verified": true
+      }
+    ]
+  }
+}

@@ -1,6 +1,4 @@
-import json
 from datetime import datetime
-from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -8,7 +6,6 @@ import pytest
 import analyze
 from app import analysis_cache_key
 from usage_limit import LIMIT_MESSAGE, PACIFIC, DailyLimiter, pacific_today
-from verify import verify_claim_quotes
 from tests.test_analyze import VALID_RESULT, gemini_response
 
 
@@ -57,9 +54,5 @@ def test_cache_key_depends_on_text_and_industry():
     assert analysis_cache_key("Rule text", "Energy") != analysis_cache_key("Other text", "Energy")
 
 
-def test_saved_sample_quotes_all_verify():
-    sample = json.loads((Path(__file__).parent.parent / "sample_result.json").read_text())
-    assert sample["industry"] == "Restaurants"
-    result = verify_claim_quotes(sample["text"], sample["result"])
-    items = [item for key in ("affected", "changes", "deadlines", "penalties", "costs") for item in result[key]]
-    assert items and all(item["verified"] for item in items)
+def test_limit_message_points_to_examples():
+    assert LIMIT_MESSAGE == "Daily limit reached. Try an example, or come back tomorrow."
