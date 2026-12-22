@@ -1,44 +1,71 @@
 # RuleChange
 
-RuleChange is a Streamlit research tool that explains regulation text for a selected industry and ties claims to exact source quotes.
+**Live app: [rulechange.streamlit.app](https://rulechange.streamlit.app)**
 
-It is not legal advice.
+RuleChange explains what a federal regulation may mean for your business. Paste a rule or load it from the Federal Register, pick your industry, and get a breakdown of who is affected, what changes, deadlines, penalties, and costs. Every claim is tied to an exact quote from the source text.
 
-## Setup
+Research tool, not legal advice.
+
+<!-- TODO: add a screenshot. Save it as docs/screenshot.png and remove this comment. -->
+![RuleChange screenshot](docs/screenshot.png)
+
+## How it works
+
+1. **Load a rule.** Paste the text, or paste a Federal Register link and the app downloads it. For long rules, the app keeps the key sections (summary, dates, final action, costs) and, if you choose, the regulatory text.
+2. **Analyze.** Gemini reads only that text and returns claims about who is affected, what is required or changing, deadlines, penalties, and costs and savings. Each claim comes with an exact quote.
+3. **Verify.** Code, not the AI, checks that every quote appears word for word in the source text. Any quote it can't find is marked **Quote not verified**.
+
+You can also try two saved examples on the live app without using any AI calls. The app allows 15 Gemini calls per day across all visitors.
+
+## Tested on real rules
+
+- Tested on 5 unseen Federal Register rules: all 11 effective and compliance dates were correct.
+- Quotes are verified by code on every result.
+
+**Known limits**
+
+- It can mislabel the document type (for example, final vs. proposed).
+- It explains only the document you give it. It does not check whether a newer version of the rule exists.
+
+## Run it locally
+
+Requires Python 3.9 or newer and a Gemini API key (you can create one at [Google AI Studio](https://aistudio.google.com/apikey)).
 
 ```bash
+git clone https://github.com/JeshwantVana/RuleChange.git
+cd RuleChange
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-Add this key to `.streamlit/secrets.toml`:
+Create `.streamlit/secrets.toml` with your key:
 
 ```toml
-GEMINI_API_KEY = "your-key"
+GEMINI_API_KEY = "your-gemini-api-key"
 ```
 
-Do not print or commit the key.
+This file is listed in `.gitignore`. Never commit or share your key.
 
-## Run
+Start the app:
 
 ```bash
 .venv/bin/python -m streamlit run app.py
 ```
 
-Open the local URL shown by Streamlit.
+Then open the local URL that Streamlit prints, usually http://localhost:8501.
 
 ## Tests
 
-Run mock unit tests without an API call:
+Run the unit tests. They use a mocked Gemini, so they make no API calls:
 
 ```bash
 .venv/bin/python -m pytest
 ```
 
-Review the 10 sample rules against the live Gemini API:
+Check the 10 sample rules against the live Gemini API (this uses your key):
 
 ```bash
 .venv/bin/python tests/run_real_samples.py
 ```
 
-The model name is stored as `MODEL` in `analyze.py`.
+The model name is set as `MODEL` in `analyze.py`.
