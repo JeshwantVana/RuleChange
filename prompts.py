@@ -30,7 +30,7 @@ Rules:
 - Use null is not allowed for list items. Use "" for an unavailable section; never invent one.
 - Describe exemptions and removed requirements accurately.
 - Descriptions of optional actions must not be presented as mandatory.
-- Set document_type to proposed, interim_final, direct_final, final, final_action, or unclear. Use it only when the text or Federal Register data explicitly identifies that type.
+- Set document_type to proposed, interim_final, direct_final, final, final_action, notice, or unclear. Use it only when the text or Federal Register data explicitly identifies that type.
 - Label every changes item with obligation_type: Required for must/shall, Prohibited only for a ban or must not, Recommended for should or may consider, Optional for may, Definition for definitions or thresholds, No longer covered for exclusions, or No longer required for removed requirements.
 - Keep change_type only for New, Changed, Removed, or Reinstated when supported; do not display a separate change label for Requirement.
 - If text gives old and new values, put both in old_value and new_value. Leave each empty when not given.

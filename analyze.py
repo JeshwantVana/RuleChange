@@ -22,7 +22,7 @@ ANALYSIS_TOOL = {
             "is_regulation": {"type": "boolean"},
             "applies_to_industry": {"type": "string", "enum": ["yes", "no", "unclear"]},
             "industry_reason": {"type": "string"},
-            "document_type": {"type": "string", "enum": ["proposed", "interim_final", "direct_final", "final", "final_action", "unclear"]},
+            "document_type": {"type": "string", "enum": ["proposed", "interim_final", "direct_final", "final", "final_action", "notice", "unclear"]},
             "summary": {"type": "string"},
             "affected": {
                 "type": "array",
@@ -133,7 +133,7 @@ def validate_result(value: Any) -> dict:
     if not isinstance(value.get("industry_reason"), str):
         raise AnalysisError("The API returned an invalid industry reason.")
 
-    if value.get("document_type") not in {"proposed", "interim_final", "direct_final", "final", "final_action", "unclear"}:
+    if value.get("document_type") not in {"proposed", "interim_final", "direct_final", "final", "final_action", "notice", "unclear"}:
         raise AnalysisError("The API returned an invalid document type.")
 
     if not isinstance(value.get("summary"), str):
@@ -221,7 +221,7 @@ def analyze_rule(regulation_text: str, industry: str, api_key: str, document_typ
 
     client = genai.Client(api_key=api_key)
     prompt = build_analysis_prompt(regulation_text, industry)
-    if document_type_hint in {"proposed", "interim_final", "direct_final", "final", "final_action"}:
+    if document_type_hint in {"proposed", "interim_final", "direct_final", "final", "final_action", "notice"}:
         prompt += f"\n\nDocument type supplied by the Federal Register: {document_type_hint}. Use this instead of guessing."
 
     def request_model(model_name: str):

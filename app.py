@@ -186,6 +186,7 @@ def build_markdown(result: dict) -> str:
         "direct_final": "Direct final rule",
         "final": "Final rule",
         "final_action": "Final action",
+        "notice": "Notice (not a rule)",
         "unclear": "Unclear",
     }
     lines.extend(["## Document status", document_labels[result["document_type"]], ""])
@@ -251,6 +252,22 @@ def load_example(slug: str) -> dict:
     # Not cached on purpose: st.cache_data would keep serving an old copy
     # after the JSON file changes on a redeploy. The files are tiny.
     return json.loads((EXAMPLES_DIR / f"{slug}.json").read_text())
+
+
+CUSTOM_INDUSTRY_MAX = 60
+INDUSTRY_HELP = "Pick the industry your business is in. This only affects the \"Does it apply to you?\" verdict; the rest comes straight from the rule text."
+
+
+def resolve_industry(choice: str, custom: str = "") -> str:
+    """The industry sent to Gemini: the dropdown choice, or the user's own words for Other.
+
+    Returns "" when nothing usable was chosen.
+    """
+    if choice == "Select an industry":
+        return ""
+    if choice == "Other":
+        return " ".join(str(custom or "").split())[:CUSTOM_INDUSTRY_MAX]
+    return choice
 
 
 def analysis_cache_key(text: str, industry: str) -> str:
@@ -610,6 +627,7 @@ DOCUMENT_STATUS = {
     "direct_final": ("Direct final rule", "blue"),
     "final": ("Final rule", "green"),
     "final_action": ("Final action", "green"),
+    "notice": ("Notice (not a rule)", "neutral"),
 }
 
 
@@ -748,7 +766,16 @@ def render_page() -> None:
         section_heading("02", "Analysis", "Pick your industry and get a source-linked breakdown.")
         if "selected_industry" not in st.session_state:
             st.session_state.selected_industry = "Select an industry"
-        industry = st.selectbox("Industry", INDUSTRIES, key="selected_industry")
+        industry_choice = st.selectbox("Industry", INDUSTRIES, key="selected_industry", help=INDUSTRY_HELP)
+        custom_industry = ""
+        if industry_choice == "Other":
+            custom_industry = st.text_input(
+                "Describe your business",
+                key="custom_industry",
+                max_chars=CUSTOM_INDUSTRY_MAX,
+                placeholder="e.g. oil and gas exploration",
+            )
+        industry = resolve_industry(industry_choice, custom_industry)
 
         current_analysis_text = st.session_state.get("selected_rule_text", regulation_text)
         old_result_fingerprint = st.session_state.get("result_fingerprint")
@@ -765,8 +792,11 @@ def render_page() -> None:
     if not analyze_clicked:
         return
 
-    if industry == "Select an industry":
+    if industry_choice == "Select an industry":
         st.error("Select an industry before analyzing.")
+        return
+    if not industry:
+        st.error("Describe your business in a few words, or pick an industry from the list.")
         return
     if not regulation_text.strip():
         st.error(escape_dollars("Enter regulation text before analyzing."))

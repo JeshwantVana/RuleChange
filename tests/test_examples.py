@@ -73,3 +73,24 @@ def test_load_example_sees_updated_file(tmp_path, monkeypatch):
     assert app.load_example("demo")["industry"] == "Energy"
     (tmp_path / "demo.json").write_text('{"industry": "Manufacturing"}')
     assert app.load_example("demo")["industry"] == "Manufacturing"
+
+
+def test_resolve_industry_uses_dropdown_choice():
+    from app import resolve_industry
+    assert resolve_industry("Healthcare", "ignored") == "Healthcare"
+    assert resolve_industry("Select an industry") == ""
+
+
+def test_resolve_industry_other_uses_typed_business():
+    from app import CUSTOM_INDUSTRY_MAX, resolve_industry
+    assert resolve_industry("Other", "  oil and   gas exploration ") == "oil and gas exploration"
+    assert resolve_industry("Other", "   ") == ""
+    assert len(resolve_industry("Other", "x" * 500)) == CUSTOM_INDUSTRY_MAX
+
+
+def test_typed_industries_get_separate_cache_entries():
+    from app import analysis_cache_key, resolve_industry
+    text = "Some rule text."
+    a = analysis_cache_key(text, resolve_industry("Other", "oil and gas"))
+    b = analysis_cache_key(text, resolve_industry("Other", "fishing"))
+    assert a != b

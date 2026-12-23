@@ -113,6 +113,8 @@ def _classify_type(raw_type: str) -> str:
         return "final"
     if normalized == "final action":
         return "final_action"
+    if normalized == "notice":
+        return "notice"
     return "unclear"
 
 

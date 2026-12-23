@@ -54,6 +54,7 @@ def test_clean_html_removes_tags_and_preserves_text():
     ("Direct Final Rule", "direct_final"),
     ("Final Rule", "final"),
     ("Final Action", "final_action"),
+    ("Notice", "notice"),
 ])
 def test_document_type_mapping(raw_type, expected):
     assert classify_document_type(raw_type) == expected
