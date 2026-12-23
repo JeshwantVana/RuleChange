@@ -226,7 +226,7 @@ def analyze_rule(regulation_text: str, industry: str, api_key: str, document_typ
 
     def request_model(model_name: str):
         if before_request:
-            before_request()  # may raise AnalysisError, e.g. when the daily limit is reached
+            before_request()  # optional hook; may raise AnalysisError to stop the call
         print(f"MODEL: {model_name}")
         try:
             result = client.models.generate_content(

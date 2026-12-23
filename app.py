@@ -10,7 +10,6 @@ import streamlit as st
 from analyze import AnalysisError, MAX_TEXT_LENGTH, analyze_rule
 from federal_register import FederalRegisterError, load_federal_register
 from text_cleanup import clean_regulation_text, split_rule_sections, top_level_sections, choose_sections, estimate_tokens, selection_report
-from usage_limit import LIMIT_MESSAGE, DailyLimiter
 from verify import verify_claim_quotes
 
 
@@ -240,12 +239,6 @@ EXAMPLES = [
 GITHUB_URL = "https://github.com/JeshwantVana/RuleChange"
 LINKEDIN_URL = "https://www.linkedin.com/in/jeshwantvana/"
 CONTACT_EMAIL = "jkv15@duke.edu"
-
-
-@st.cache_resource
-def get_limiter() -> DailyLimiter:
-    """One limiter for the whole server, shared by every visitor."""
-    return DailyLimiter()
 
 
 def load_example(slug: str) -> dict:
@@ -644,7 +637,7 @@ def render_page() -> None:
     example_clicked = None
     with st.container(border=True, key="rc_examples"):
         st.markdown('<h3 class="rc-step-title">Try an example</h3>', unsafe_allow_html=True)
-        st.caption("Saved results from real Federal Register rules. No AI call, and nothing counts toward the daily limit.")
+        st.caption("Saved results from real Federal Register rules. No AI call needed.")
         for slug, label in EXAMPLES:
             if st.button(label, key=f"example_{slug}", icon=":material/description:", use_container_width=True):
                 example_clicked = slug
@@ -786,9 +779,6 @@ def render_page() -> None:
 
         analyze_clicked = st.button("Analyze rule", type="primary", icon=":material/bolt:", use_container_width=True)
 
-        limiter = get_limiter()
-        st.caption(f"{limiter.remaining()} of {limiter.limit} free analyses left today (resets at midnight Pacific).")
-
     if not analyze_clicked:
         return
 
@@ -820,18 +810,10 @@ def render_page() -> None:
         result = copy.deepcopy(cache[cache_key])
         st.caption("Showing your earlier result for this text and industry. Gemini was not called again.")
     else:
-        if limiter.remaining() == 0:
-            st.warning(LIMIT_MESSAGE)
-            return
-
         api_key = get_api_key()
         if not api_key:
             st.error(escape_dollars("Missing API key. Add GEMINI_API_KEY to Streamlit secrets."))
             return
-
-        def count_gemini_call() -> None:
-            if not limiter.try_use():
-                raise AnalysisError(LIMIT_MESSAGE)
 
         try:
             with st.spinner("Processing rule..."):
@@ -843,14 +825,10 @@ def render_page() -> None:
                     api_key,
                     st.session_state.get("federal_document_type", ""),
                     status_callback=lambda message: busy_status.info(message),
-                    before_request=count_gemini_call,
                 )
             busy_status.empty()
         except AnalysisError as error:
-            if str(error) == LIMIT_MESSAGE:
-                st.warning(LIMIT_MESSAGE)
-            else:
-                st.error(escape_dollars(str(error)))
+            st.error(escape_dollars(str(error)))
             return
         cache[cache_key] = copy.deepcopy(result)
 

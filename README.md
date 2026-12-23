@@ -20,7 +20,7 @@ Built by Jeshwant (Jesh) Vana, Duke University (Economics and Public Policy). In
 2. **Analyze.** Gemini reads only that text and returns claims about who is affected, what is required or changing, deadlines, penalties, and costs and savings. Each claim comes with an exact quote.
 3. **Verify.** Code, not the AI, checks that every quote appears word for word in the source text. Any quote it can't find is marked **Quote not verified**. Verified means the quote exists in the source, not that the AI interpreted it correctly.
 
-You can also try two saved examples on the live app without using any AI calls. The app allows 15 Gemini calls per day across all visitors.
+You can also try two saved examples on the live app without using any AI calls.
 
 **Built with:** Python, Streamlit, Gemini 3.5 Flash Lite, Federal Register API, pytest.
 
